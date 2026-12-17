@@ -7,7 +7,7 @@ from fastapi import HTTPException
 
 from ..domain import SessionState
 from ..draft import markdown
-from ..journal import directory
+from ..journal import directory, snapshot_lock
 from ..materials import is_link
 from .store import checked, ordinary, read_json
 
@@ -38,7 +38,9 @@ def legacy(tasks):
                 "job": task["experiment_id"],
                 "demo": task.get("demo", False),
                 "archived": False,
-                "status": summary["status"],
+                "status": "interrupted"
+                if summary["status"] in {"running", "planning"}
+                else summary["status"],
                 "updated": datetime.fromtimestamp(path.stat().st_mtime, UTC).isoformat(),
                 "messages": [{"role": "user", "text": task["user_request"]}],
                 "legacy": True,
@@ -62,6 +64,10 @@ def mount_reports(app, tasks):
 
     @app.get("/api/tasks/{uid}/report")
     def report(uid: str, revision: int | None = None):
+        with snapshot_lock(uid):
+            return read_report(uid, revision)
+
+    def read_report(uid, revision):
         task = tasks.db.get("tasks", checked(uid))
         path = directory(tasks.root, uid)
         revisions = {
@@ -73,7 +79,12 @@ def mount_reports(app, tasks):
             if revision not in revisions:
                 raise HTTPException(404, "没有对应修订")
             state = SessionState.model_validate_json(ordinary(revisions[revision]).read_bytes())
-            text = markdown(state, tasks.course(task["course_id"]))
+            snapshot = ordinary(revisions[revision].with_suffix(".md"))
+            text = (
+                snapshot.read_text("utf8")
+                if snapshot.is_file()
+                else markdown(state, tasks.course(task["course_id"]))
+            )
             return {
                 "markdown": text,
                 "evidence": list(state.evidence.values()),

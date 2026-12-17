@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "lint": "eslint src",
-    "test": "vitest run",
+    "lint": "eslint src e2e playwright.config.ts",
+    "test": "vitest run src",
     "e2e": "playwright test"
   },
   "dependencies": {

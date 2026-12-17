@@ -6,7 +6,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .. import __version__
 from ..course import courses
@@ -45,6 +46,11 @@ def create_app(root: Path | None = None):
             return JSONResponse({"error": "仅允许本机同源请求"}, 403)
         if request.method not in {"GET", "HEAD"} and h.get("x-labmate") != "workspace":
             return JSONResponse({"error": "缺少工作台请求标识"}, 403)
+        if (
+            request.url.path == "/api/materials/upload"
+            and not h.get("content-length", "").isdigit()
+        ):
+            return JSONResponse({"error": "需要文件大小"}, 411)
         if int(h.get("content-length", "0")) > 68 * 1024**2:
             return JSONResponse({"error": "请求超过大小限制"}, 413)
         response = await call_next(request)
@@ -54,7 +60,7 @@ def create_app(root: Path | None = None):
                 "X-Frame-Options": "DENY",
                 "Referrer-Policy": "no-referrer",
                 "Cache-Control": "no-store",
-                "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+                "Content-Security-Policy": "default-src 'self'; font-src 'self' data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
             }
         )
         return response
@@ -129,4 +135,30 @@ def create_app(root: Path | None = None):
     mount_reports(app, tasks)
     mount_events(app, tasks)
     mount_catalog(app, tasks)
+    build = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+    if (build / "index.html").is_file():
+        app.mount("/assets", StaticFiles(directory=build / "assets"), name="assets")
+
+        @app.get("/logo.svg", include_in_schema=False)
+        def logo():
+            return FileResponse(build / "logo.svg")
+
+        @app.get("/", include_in_schema=False)
+        @app.get("/task/{uid}", include_in_schema=False)
+        @app.get("/{page}", include_in_schema=False)
+        def spa(uid: str = "", page: str = ""):
+            if uid:
+                checked(uid)
+            if page not in {
+                "",
+                "courses",
+                "knowledge",
+                "materials",
+                "history",
+                "settings",
+                "evaluations",
+            }:
+                raise HTTPException(404, "页面不存在")
+            return FileResponse(build / "index.html")
+
     return app

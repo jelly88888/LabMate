@@ -4,6 +4,7 @@ import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import RLock
 from time import perf_counter, sleep
 from uuid import uuid4
 
@@ -13,6 +14,13 @@ from .domain import SessionState
 from .draft import markdown
 from .materials import is_link
 from .storage import RunStore, plain
+
+# 同一进程的 API 与后台执行器共享快照临界区。锁数量有界，避免每个历史任务常驻内存。
+_SNAPSHOT_LOCKS = tuple(RLock() for _ in range(64))
+
+
+def snapshot_lock(uid: str):
+    return _SNAPSHOT_LOCKS[hash(uid) % len(_SNAPSHOT_LOCKS)]
 
 
 def directory(root: Path, identifier: str):
@@ -48,7 +56,11 @@ class Journal(RunStore):
             self.trace = json.loads(previous.read_text("utf8"))
             # 保留先前版本用于本地回看或恢复审计。
             old = (self.path / "state.json").read_text("utf8")
-            self.write(f"revision-{s.revision}-{uuid4().hex[:8]}.json", old)
+            revision = f"revision-{s.revision}-{uuid4().hex[:8]}"
+            self.write(revision + ".json", old)
+            report = self.path / "review.md"
+            if report.is_file() and not is_link(report) and report.stat().st_nlink == 1:
+                self.write(revision + ".md", report.read_text("utf8"))
 
     def write(self, name, text):
         target = self.path / name
@@ -117,6 +129,10 @@ class Journal(RunStore):
             self.publish(self.trace[-1])
 
     def save(self, s):
+        with snapshot_lock(s.task_id):
+            self._save_snapshot(s)
+
+    def _save_snapshot(self, s):
         state = s.model_dump(mode="json")
         summary = {
             "task_id": s.task_id,

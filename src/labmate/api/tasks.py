@@ -9,13 +9,20 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from ..course import courses, safe_dir
-from ..journal import directory, restore
+from ..journal import directory, restore, snapshot_lock
 from ..knowledge import Library
 from ..models import Status
 from ..providers.multimodal import MultiProvider
 from ..session import Session
 from .options import consume, settings
 from .store import Store, checked, read_json
+
+
+def clean_input(value, settings):
+    key = settings.api_key.get_secret_value()
+    if key:
+        value = value.replace(key, "[REDACTED]")
+    return re.sub(r"(?i)\bBearer\s+[\w.~+/=-]+|\bsk-[A-Za-z0-9_-]{10,}", "[REDACTED]", value)
 
 
 def now():
@@ -63,6 +70,7 @@ class Tasks:
             safe_dir(self.root, "courses", body.course_id, "jobs", body.job).mkdir(
                 parents=True, exist_ok=True
             )
+        body = body.model_copy(update={"request": clean_input(body.request, self.settings())})
         uid = uuid4().hex
         return self.save(
             {
@@ -78,8 +86,9 @@ class Tasks:
     def detail(self, uid):
         row = self.db.get("tasks", checked(uid))
         path = directory(self.root, uid)
-        summary = read_json(path / "run_summary.json", {})
-        return {**row, "summary": summary, "trace": read_json(path / "trace.json", [])}
+        with snapshot_lock(uid):
+            summary = read_json(path / "run_summary.json", {})
+            return {**row, "summary": summary, "trace": read_json(path / "trace.json", [])}
 
     def start(self, uid, body):
         with self.lock:
@@ -104,8 +113,13 @@ class Tasks:
             if row["archived"]:
                 raise HTTPException(409, "请先取消归档")
             if body.answer:
+                body = body.model_copy(update={"answer": clean_input(body.answer, cfg)})
                 row["messages"].append({"role": "user", "text": body.answer})
-            row.update(status="running", error=None)
+            row.update(
+                status="running",
+                error=None,
+                active_model=cfg.model if body.online else "offline-rules-v2",
+            )
             self.save(row)
             stop = self.active[uid] = threading.Event()
             self.pool.submit(self.worker, row, body, stop, cfg, approved)

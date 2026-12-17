@@ -16,7 +16,9 @@ def client(tmp_path):
 
 def wait(client, uid):
     for _ in range(300):
-        row = client.get("/api/tasks/" + uid).json()
+        response = client.get("/api/tasks/" + uid)
+        assert response.is_success, response.text
+        row = response.json()
         if row["status"] != "running":
             return row
         time.sleep(0.025)

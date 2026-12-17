@@ -8,6 +8,7 @@ import time
 from ctypes import wintypes
 from hashlib import sha256
 from typing import Literal
+from urllib.parse import urlsplit
 
 import httpx
 from fastapi import HTTPException
@@ -65,8 +66,18 @@ def settings(tasks):
 
 
 def public(cfg):
+    # .env 中误填的凭据与查询串也不能经设置页返回。
+    url = urlsplit(cfg.base_url)
+    values = cfg.model_dump(exclude={"api_key"})
+    if url.username is not None or url.query or url.fragment:
+        values["base_url"] = ""
+    key = cfg.api_key.get_secret_value()
+    if key:
+        values = {
+            k: v.replace(key, "[REDACTED]") if isinstance(v, str) else v for k, v in values.items()
+        }
     return {
-        **cfg.model_dump(exclude={"api_key"}),
+        **values,
         "provider": "openai-compatible",
         "has_key": bool(cfg.api_key.get_secret_value()),
         "storage": "Windows DPAPI" if os.name == "nt" else "当前进程",

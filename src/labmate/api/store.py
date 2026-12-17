@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
+from ..journal import snapshot_lock
 from ..materials import is_link
 
 
@@ -66,6 +67,7 @@ class Store:
 
 
 def read_json(path, default=None):
-    if not ordinary(path).is_file():
-        return default
-    return json.loads(path.read_text("utf8"))
+    with snapshot_lock(path.parent.name):
+        if not ordinary(path).is_file():
+            return default
+        return json.loads(path.read_text("utf8"))
