@@ -4,9 +4,10 @@ import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, sleep
 from uuid import uuid4
 
+from . import __version__
 from .course import safe_dir
 from .domain import SessionState
 from .draft import markdown
@@ -57,7 +58,15 @@ class Journal(RunStore):
             raise ValueError("拒绝向链接写入")
         with tmp.open("x", encoding="utf8") as out:
             out.write(text)
-        tmp.replace(target)
+        # Windows 上浏览器并发读取快照时，短暂的共享冲突可能阻止原子替换。
+        for attempt in range(8):
+            try:
+                tmp.replace(target)
+                break
+            except PermissionError:
+                if attempt == 7:
+                    raise
+                sleep(0.01 * (attempt + 1))
 
     def event(self, state, event, started, **fields):
         data = (fields.get("tool_result") or {}).get("data") or {}
@@ -94,7 +103,7 @@ class Journal(RunStore):
         state = s.model_dump(mode="json")
         summary = {
             "task_id": s.task_id,
-            "version": "0.2.0",
+            "version": __version__,
             "course_id": s.course_id,
             "experiment_id": s.experiment_id,
             "simulation": s.demo,
