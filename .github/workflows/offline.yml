@@ -1,5 +1,8 @@
 name: LabMate offline
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -17,8 +20,36 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install uv
       - run: uv sync --locked --python ${{ matrix.python }}
-      - run: uv run --frozen ruff check src tests evals
-      - run: uv run --frozen ruff format --check src tests evals
+      - run: uv run --frozen ruff check src tests scripts evals
+      - run: uv run --frozen ruff format --check src tests scripts evals
       - run: uv run --frozen pytest -q -m "not live"
       - run: uv run --frozen python evals/run.py
       - run: uv run --frozen python evals/v2/run.py
+
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install uv
+      - run: uv sync --locked --python 3.12
+      - name: 前端静态检查、单测与生产构建
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm test
+          npm run build
+      - name: 只使用本机生成的模拟数据进行浏览器测试
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e -- --reporter=list

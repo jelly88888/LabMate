@@ -1,0 +1,128 @@
+.review {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.maximized {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--soft);
+}
+.tabs {
+  background: var(--bg);
+  display: flex;
+  gap: clamp(9px, 1vw, 21px);
+  align-items: center;
+  overflow: auto;
+  padding: 0 16px;
+  min-height: 53px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 16px 0;
+  flex: none;
+}
+.tabs .current {
+  color: var(--teal);
+  box-shadow: inset 0 -2px var(--teal);
+  font-weight: 600;
+}
+.docbar {
+  padding: 9px 18px;
+  font-size: 12px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.docbar select {
+  max-width: 125px;
+}
+.docbar a {
+  display: grid;
+  place-items: center;
+}
+.paper,
+.checks {
+  max-width: 890px;
+  overflow-wrap: anywhere;
+  margin: 0 auto;
+  padding: 20px;
+  line-height: 1.9;
+}
+.paper {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  padding: 6%;
+  width: 94%;
+  margin-bottom: 28px;
+}
+.paper h1 {
+  font-size: 21px;
+  line-height: 1.55;
+}
+.paper h2 {
+  font-weight: 650;
+  font-size: 16px;
+  margin: 26px 0 7px;
+}
+.paper p {
+  color: inherit;
+  margin: 8px 0;
+}
+.paper blockquote {
+  color: var(--muted);
+  font-size: 12px;
+  border-left: 3px solid var(--teal);
+  padding-left: 10px;
+}
+.paper li {
+  margin: 6px 0;
+}
+.paper table,
+.paper pre,
+.katex-display {
+  display: block;
+  overflow: auto;
+}
+.paper th,
+.paper td {
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+}
+.citation {
+  display: inline-block;
+  background: var(--tint);
+  color: var(--deep);
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 0 6px;
+  border-radius: 5px;
+  margin: 2px 3px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.citation:hover {
+  box-shadow: 0 0 0 1px currentColor;
+}
+.filters {
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.filters .field {
+  width: auto;
+}
+.checks details {
+  margin-bottom: 22px;
+}
+.checks .file {
+  flex-wrap: wrap;
+}
+.checks .file > button {
+  min-width: 0;
+}

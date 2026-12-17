@@ -1,5 +1,42 @@
 # 测试与评测
 
+## 工作台回归
+
+在装有 uv 和 Node.js 的机器上从仓库根目录运行。浏览器测试优先使用 Windows 默认安装路径的 Chrome，否则使用 Playwright Chromium。不要把 8176 指向已有的个人服务。
+
+```powershell
+uv sync --locked
+uv run --frozen ruff check src tests scripts evals
+uv run --frozen ruff format --check src tests scripts evals
+uv run --frozen pytest -q -m "not live"
+uv run --frozen python evals/run.py
+uv run --frozen python evals/v2/run.py
+Set-Location frontend
+npm.cmd ci --no-audit --no-fund
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd run e2e
+```
+
+评测脚本默认重写各自 results.json，耗时和证据编号会随机器变化。保留仓库基线时可调用 `benchmark(Path.cwd(), output_dir=Path(tmp))`，其中 tmp 为临时目录。前端重新评测使用这个入口，额外收集真实工具轨迹，保存在本地 SQLite。场景通过率按预期状态、冲突、追问、必要片段等联合判分。要求完成率单独累计完成条目。基线与新评测不要混用作在线指标。
+
+| 检查 | 覆盖内容 |
+| --- | --- |
+| tests/api | 本机来源、上传校验、课程隔离、重复运行、停止、SSE 游标、重启、快照并发、历史版本、密钥与授权、评测 |
+| frontend/src/api.test.ts | 实验编号规范化、非法路径、中文数字、缺失值 |
+| Playwright 第 1 组 | 首页、课程创建、主题、三档分辨率 |
+| 第 2 组 | 实验六，上传 PDF、PPTX、C、要求和图片，检查缺实测、同编号追加记录、轨迹、引用、冲突、旧稿、刷新、历史、BM25 和跨课程零命中 |
+| 第 3 至 6 组 | 未配置密钥、评测及轨迹、同名另存、去重、失败、取消任务、SSE 收尾、取消授权 |
+| Windows 手工集成 | 启动和停止批处理、检查 8000、重复启动、端口占用回退，不终止其他进程 |
+
+脚本 tests/browser_server.py 生成全部浏览器材料。设置环境变量 LABMATE_CAPTURE=1 会写入 docs/screenshots。该开关仅用于隔离的教学测试，CI 不上传截图。页面测试同时检查文档、滚动区和草稿的水平溢出。错误上传案例预期收到拒绝。其他主要流程监听页面错误、控制台错误与失败响应。Windows 启停验证时设置 LABMATE_NO_BROWSER=1，页面交互另用 Chrome 实测。
+
+## 版本范围
+
+V0.2.1 本地验收在 Python 3.11 和 3.12 各执行 118 项离线测试。每个环境排除 1 个 live 测试。4 项 Vitest 和 6 组 Playwright 通过。本地 Chrome 使用 1920×1080、1536×864、1366×768。GitHub Actions 的实际结果以对应提交检查页为准。
+
 ## 本地复现
 
 ```powershell

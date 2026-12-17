@@ -31,12 +31,13 @@ class Session(Runtime):
         provider=None,
         vision=False,
         embeddings=False,
+        task_id=None,
     ):
         started = perf_counter()
         self.settings = settings or Settings()
         course = library.course
         s = previous or SessionState(
-            task_id=uuid4().hex,
+            task_id=task_id or uuid4().hex,
             course_id=course.course_id,
             experiment_id=library.job,
             user_request=request,

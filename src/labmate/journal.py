@@ -4,14 +4,23 @@ import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path
-from time import perf_counter
+from threading import RLock
+from time import perf_counter, sleep
 from uuid import uuid4
 
+from . import __version__
 from .course import safe_dir
 from .domain import SessionState
 from .draft import markdown
 from .materials import is_link
 from .storage import RunStore, plain
+
+# 同一进程的 API 与后台执行器共享快照临界区。锁数量有界，避免每个历史任务常驻内存。
+_SNAPSHOT_LOCKS = tuple(RLock() for _ in range(64))
+
+
+def snapshot_lock(uid: str):
+    return _SNAPSHOT_LOCKS[hash(uid) % len(_SNAPSHOT_LOCKS)]
 
 
 def directory(root: Path, identifier: str):
@@ -38,6 +47,7 @@ class Journal(RunStore):
         self._redact = None
         self.course = course
         self.trace = []
+        self.publish = None
         self.path.mkdir(parents=True, exist_ok=resume)
         if resume:
             previous = self.path / "trace.json"
@@ -46,7 +56,11 @@ class Journal(RunStore):
             self.trace = json.loads(previous.read_text("utf8"))
             # 保留先前版本用于本地回看或恢复审计。
             old = (self.path / "state.json").read_text("utf8")
-            self.write(f"revision-{s.revision}-{uuid4().hex[:8]}.json", old)
+            revision = f"revision-{s.revision}-{uuid4().hex[:8]}"
+            self.write(revision + ".json", old)
+            report = self.path / "review.md"
+            if report.is_file() and not is_link(report) and report.stat().st_nlink == 1:
+                self.write(revision + ".md", report.read_text("utf8"))
 
     def write(self, name, text):
         target = self.path / name
@@ -57,13 +71,29 @@ class Journal(RunStore):
             raise ValueError("拒绝向链接写入")
         with tmp.open("x", encoding="utf8") as out:
             out.write(text)
-        tmp.replace(target)
+        # Windows 上浏览器并发读取快照时，短暂的共享冲突可能阻止原子替换。
+        for attempt in range(8):
+            try:
+                tmp.replace(target)
+                break
+            except PermissionError:
+                if attempt == 7:
+                    raise
+                sleep(0.01 * (attempt + 1))
 
     def event(self, state, event, started, **fields):
         data = (fields.get("tool_result") or {}).get("data") or {}
         refs = [e["evidence_id"] for e in data.get("evidence", []) if "evidence_id" in e]
         refs += data.get("valid_ids", [])
         args = fields.get("tool_arguments")
+        details = {
+            k: len(data[k])
+            for k in ("documents", "evidence", "requirements", "conflicts", "draft", "valid_ids")
+            if k in data
+        }
+        for key in ("spacing_hz", "functions", "parse_status", "question", "analysis", "warning"):
+            if key in data:
+                details[key] = data[key]
         self.trace.append(
             {
                 "timestamp": datetime.now(UTC).isoformat(),
@@ -78,7 +108,12 @@ class Journal(RunStore):
                 "tool_name": fields.get("tool_name"),
                 "tool_call_id": fields.get("tool_call_id"),
                 "tool_arguments": self.safe_json(args)[:450] if args is not None else None,
-                "tool_result": {"fields": list(data), "items": len(refs), "mode": data.get("mode")}
+                "tool_result": {
+                    "details": details,
+                    "fields": list(data),
+                    "items": len(refs),
+                    "mode": data.get("mode"),
+                }
                 if data
                 else None,
                 "evidence_ids": refs,
@@ -90,11 +125,18 @@ class Journal(RunStore):
             }
         )
 
+        if self.publish:
+            self.publish(self.trace[-1])
+
     def save(self, s):
+        with snapshot_lock(s.task_id):
+            self._save_snapshot(s)
+
+    def _save_snapshot(self, s):
         state = s.model_dump(mode="json")
         summary = {
             "task_id": s.task_id,
-            "version": "0.2.0",
+            "version": __version__,
             "course_id": s.course_id,
             "experiment_id": s.experiment_id,
             "simulation": s.demo,

@@ -1,6 +1,6 @@
 # LabMate 架构
 
-[当前 V0.2 架构和时序图](docs/ARCHITECTURE.md) · [版本差异](docs/VERSION_DIFF.md)
+[当前 V0.2.1 工作台架构和时序图](docs/ARCHITECTURE.md) · [版本差异](docs/VERSION_DIFF.md)
 
 ## V0.1 兼容入口的架构
 
