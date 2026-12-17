@@ -1,5 +1,9 @@
 # 持续开发记录
 
+## Phase 2 · 前端基础工程
+
+前端采用 React、Vite、TypeScript、Tailwind、Radix Dialog、Lucide 和 TanStack Query。首页使用实际课程和任务接口。类型检查、构建、lint 和 2 项单测通过。上一提交 230e8fc。下一阶段接入分类材料和知识库，辅助页面暂未完成。
+
 ## Phase 1 · V0.2.1 后端服务化
 
 FastAPI 同源校验、SQLite 工作台元数据、任务创建和恢复、受控线程池与取消已接入原 Session。修复 Windows 并发读取造成的快照替换失败。3 项 API 测试连续两次通过。基线 8fb2e74 已推送。下一步实现界面，重点审查本机请求边界。
