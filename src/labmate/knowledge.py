@@ -88,7 +88,7 @@ def terms(text):
     return tokens
 
 
-def bm25(query: str, corpus: dict[str, Counter]) -> list[str]:
+def bm25(query: str, corpus: dict[str, Counter], *, scores_out=None) -> list[str]:
     if not corpus:
         return []
     scores = Counter()
@@ -101,6 +101,8 @@ def bm25(query: str, corpus: dict[str, Counter]) -> list[str]:
             f = c[word]
             if f:
                 scores[key] += idf * f * 2.5 / (f + 1.5 * (0.25 + 0.75 * c.total() / avg))
+    if scores_out is not None:
+        scores_out.update(scores)
     return [key for key, _ in scores.most_common()]
 
 
@@ -129,6 +131,7 @@ class Library:
         demo: bool | None = None,
         *,
         secret: str = "",
+        rebuild: bool = False,
     ):
         self.course = course
         self.job = job or ""
@@ -152,7 +155,7 @@ class Library:
             self.db.exists() and (is_link(self.db) or self.db.stat().st_nlink != 1)
         ):
             raise ValueError("不允许链接数据库")
-        with closing(sqlite3.connect(self.db)) as conn, conn:
+        with closing(sqlite3.connect(self.db, timeout=20)) as conn, conn:
             conn.execute(
                 "CREATE TABLE IF NOT EXISTS docs(id TEXT PRIMARY KEY, version TEXT, payload TEXT)"
             )
@@ -160,6 +163,12 @@ class Library:
             for scope, folder in folders.items():
                 catalog = ExtendedCatalog(folder, course.course_id)
                 for info in catalog.files.values():
+                    if (
+                        scope == "template"
+                        and course.default_template
+                        and info.file_name != course.default_template
+                    ):
+                        continue
                     context = self.job if scope == "task" else ""
                     name = f"{scope}/{info.file_name}"
                     docid = "D" + digest(str(folder), course.course_id, context, name)
@@ -186,7 +195,7 @@ class Library:
                         row = conn.execute(
                             "SELECT payload FROM docs WHERE id=? AND version=?", (docid, version)
                         ).fetchone()
-                        if row and (not secret or secret not in row[0]):
+                        if row and not rebuild and (not secret or secret not in row[0]):
                             doc = Document.model_validate_json(row[0])
                             self.cache_hits += 1
                         else:
@@ -266,20 +275,32 @@ class Library:
                         (provider.embedding_id + key, json.dumps(vector)),
                     )
             q = provider.embed([query])[0]
-            return sorted(keys, key=lambda key: cosine(q, vectors[key]), reverse=True)
+            self.vector_scores = {key: cosine(q, vectors[key]) for key in keys}
+            return sorted(keys, key=self.vector_scores.get, reverse=True)
 
-    def search(self, query: str, k: int = 5, source: str | None = None):
+    def search(self, query: str, k: int = 5, source: str | None = None, *, mode="hybrid"):
         subset = {
             key: v
             for key, v in self.corpus.items()
             if not source or self.parts[key].source_type == source
         }
-        ranking = bm25(query, subset)
+        self.scores = {}
+        ranking = bm25(query, subset, scores_out=self.scores)
         self.mode = "bm25"
-        if self.embedder and subset:
+        if self.embedder and subset and mode != "bm25":
             try:
-                ranking = rrf(ranking, self._semantic(query, list(subset)))
-                self.mode = "hybrid_rrf"
+                semantic = self._semantic(query, list(subset))
+                if mode == "embedding":
+                    ranking = semantic
+                    self.scores = self.vector_scores
+                    self.mode = "embedding"
+                else:
+                    self.scores = Counter()
+                    for listing in (ranking, semantic):
+                        for rank, key in enumerate(listing, 1):
+                            self.scores[key] += 1 / (60 + rank)
+                    ranking = rrf(ranking, semantic)
+                    self.mode = "hybrid_rrf"
             except Exception as exc:
                 self.warning = "embedding_unavailable:" + type(exc).__name__
                 self.embedder = None

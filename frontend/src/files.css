@@ -1,0 +1,29 @@
+input.field,.form :is(input,textarea,select),.row select,.staged select,.actions select,.searchArea select{min-width:0;border:1px solid var(--line);background:var(--float);border-radius:8px;padding:9px 12px}
+.form{display:grid;gap:15px}
+.form label{display:grid;gap:7px;font-size:13px;color:var(--muted)}
+.form label :is(input,textarea,select){color:var(--ink);width:100%;line-height:1.6}
+.form textarea{resize:vertical}
+.form input[type=checkbox]{width:16px}
+.course{padding:22px 12px;border-bottom:1px solid var(--line)}
+.course p{font-size:13px;margin:14px 0}
+.course.current{background:var(--soft);border-radius:12px}
+.course .actions{gap:20px}
+.course details{margin-bottom:12px;font-size:13px;color:var(--muted)}
+.drop{border:1px dashed color-mix(in srgb,var(--line) 55%,var(--muted));background:var(--soft);border-radius:13px;padding:23px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.drop>svg{color:var(--teal);width:29px;height:29px}
+.drop small,.file small{margin-top:4px}
+.staged{max-height:185px;overflow:auto;font-size:13px}
+.staged:not(:empty){padding:9px 0}
+.staged .flexline{background:var(--soft);border-radius:9px;margin:4px 0;padding:5px 8px;gap:5px;flex-wrap:nowrap}
+.staged .grow{flex:1}
+.staged svg{color:var(--teal)}
+.staged select,.row select{font-size:12px;padding:6px 8px}
+.listHead{margin:28px 0 12px}
+.file>button.grow{justify-content:start;text-align:left;gap:12px;flex:1}
+.file b,.drop b{font-weight:550}
+.part{background:var(--soft);padding:16px 18px;border-radius:10px;margin:12px 0}
+.part img{max-height:430px;max-width:100%;object-fit:contain;margin:10px auto}
+.part pre,pre.detail{font:13px/1.7 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+.searchArea{margin:20px 0 30px}.searchArea>.flexline{margin:14px 0 6px}
+.dialog h2{overflow-wrap:anywhere}
+@media(max-width:850px){header{flex-wrap:wrap}.row{gap:7px}.page>header{margin-bottom:20px}.file>.tile{display:none}.drop{padding:16px}}

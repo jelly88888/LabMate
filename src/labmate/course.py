@@ -28,15 +28,24 @@ class Course(BaseModel):
     knowledge: str = "knowledge"
     history: str = "history"
     templates: str = "templates"
+    archived: bool = False
+    default_template: str = ""
 
 
-def courses() -> dict[str, Course]:
+def courses(root: Path | None = None) -> dict[str, Course]:
     items = {}
     for path in sorted(CONFIG.glob("*.yaml")):
         c = Course.model_validate(yaml.safe_load(path.read_text("utf8")))
         if c.course_id != path.stem:
             raise ValueError("课程编号与文件名不符")
         items[c.course_id] = c
+    local = safe_dir(root or Path.cwd(), "private", "configs")
+    for path in local.glob("*.yaml"):
+        if is_link(path) or path.stat().st_nlink != 1:
+            continue
+        c = Course.model_validate(yaml.safe_load(path.read_text("utf8")))
+        if c.course_id == path.stem:
+            items[c.course_id] = c
     return items
 
 

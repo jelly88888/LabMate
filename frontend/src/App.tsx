@@ -1,3 +1,4 @@
+import {Courses,Materials,FilePick,Staged,useUploads} from './files'
 import {useState} from 'react'
 import {useQueryClient} from '@tanstack/react-query'
 import {NavLink,Routes,Route,useLocation,useNavigate} from 'react-router-dom'
@@ -15,18 +16,19 @@ function Welcome({courses,tasks}:{courses:Course[];tasks:Task[]}){
  const id=jobNumber(number)
  if(!id||!course){setError('请先选择课程并填写实验编号。');return}
  setBusy(true);setError('')
- try{const task=await api<Task>('tasks',{course_id:course,job:id,request:request.trim()||'请核对实验材料，生成带证据的报告草稿。',demo})
+ try{if(!demo)await uploads.send({cid:course,job:id});const task=await api<Task>('tasks',{course_id:course,job:id,request:request.trim()||'请核对实验材料，生成带证据的报告草稿。',demo})
  await api('tasks/'+task.id+'/run',{})
  await client.invalidateQueries({queryKey:['tasks']});nav('/task/'+task.id)
  }catch(e){setError(errors(e))}finally{setBusy(false)}
  }
+ const uploads=useUploads()
  const recent=tasks.filter(t=>!t.archived).slice(0,3)
  return <div className="scroll"><div className="welcome">
  <div className="greeting"><div className="signal" aria-hidden><svg viewBox="0 0 120 54">{[0,1,2,3,4].map(i=><path key={i} d={'M3 '+(31+i*2)+' C24 42 27 '+(2+i*3)+' 43 '+(19+i*3)+' S63 '+(57-i*4)+' 77 '+(26-i*2)+' S95 '+(12+i*3)+' 117 '+(25+i*2)} fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" opacity={1-i*.14}/>)}</svg></div>
  <h1>今天要完成什么实验？</h1><p>选择课程，添加实验材料，描述你想完成的任务。</p></div>
- <div className="composer">
+ <div className="composer" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();uploads.add(Array.from(e.dataTransfer.files))}} onPaste={e=>{if(e.clipboardData.files.length)uploads.add(Array.from(e.clipboardData.files))}}><Staged uploads={uploads}/>
  <textarea value={request} id="goal" aria-label="实验任务" onChange={e=>setRequest(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void start()}}} placeholder="描述你的实验任务，或将文件拖到这里…"/>
- <div className="tools"><label className="pick"><BookOpen/><select aria-label="选择课程" value={cid} onChange={e=>setCid(e.target.value)}>{courses.filter(c=>!c.archived).map(c=><option key={c.course_id} value={c.course_id}>{c.name}</option>)}</select><ChevronDown/></label>
+ <div className="tools"><FilePick uploads={uploads} compact/><label className="pick"><BookOpen/><select aria-label="选择课程" value={cid} onChange={e=>setCid(e.target.value)}>{courses.filter(c=>!c.archived).map(c=><option key={c.course_id} value={c.course_id}>{c.name}</option>)}</select><ChevronDown/></label>
  <label className="job">实验<input aria-label="实验编号" placeholder="编号" value={job} inputMode="numeric" onChange={e=>setJob(e.target.value.replace(/\D/g,'').slice(0,4))}/></label>
  <span className="grow"/><span className="mode"><Monitor/>离线规则</span><button className="send" aria-label="发送任务" disabled={busy} onClick={()=>start()}><ArrowUp/></button></div>
  </div>{error&&<p className="error">{error}</p>}
@@ -50,6 +52,6 @@ export default function App(){
  <div className="grow"/><nav><NavLink to="/settings" title="设置"><Settings2/><span>设置</span></NavLink></nav>
  <div className="local"><span className="live"/><span>本地工作空间</span><small>v0.2.1</small></div></aside>
  <main><div className="bar"><button className="icon" aria-label="折叠侧栏" onClick={()=>setFold(!fold)}><PanelLeft/></button><div className="divider"/><FlaskConical/><span>{title}</span><span className="grow"/><button className="icon" title={dark?'浅色模式':'深色模式'} onClick={()=>{localStorage.setItem('theme',dark?'light':'dark');setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button></div>
- {courses.isError?<Empty text="无法连接到本地服务"/>:<Routes><Route path="/" element={<Welcome key={fresh} courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="*" element={<Empty text="该页面正在接入本地工作台"/>}/></Routes>}
+ {courses.isError?<Empty text="无法连接到本地服务"/>:<Routes><Route path="/" element={<Welcome key={fresh} courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="/courses" element={<Courses courses={courses.data||[]}/>}/><Route path="/knowledge" element={<Materials key="knowledge" courses={courses.data||[]} knowledge/>}/><Route path="/materials" element={<Materials key="materials" courses={courses.data||[]}/>}/><Route path="*" element={<Empty text="该页面正在接入本地工作台"/>}/></Routes>}
  </main></div>
 }

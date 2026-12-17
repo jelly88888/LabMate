@@ -1,5 +1,5 @@
 import {useQuery} from '@tanstack/react-query'
-export type Course={course_id:string;name:string;language:string;sections:string[];rules:string[];archived?:boolean;aliases:string[];analysis:string}
+export type Course={course_id:string;name:string;language:string;sections:string[];rules:string[];archived?:boolean;aliases:string[];analysis:string;default_template?:string}
 export type Message={role:string;text:string;status?:string;completed?:number;total?:number;revision?:number}
 export type Task={id:string;course_id:string;job:string;request:string;status:string;updated:string;demo:boolean;archived:boolean;error?:string;messages:Message[]}
 export async function api<T>(path:string, body?:unknown,method=body===undefined?'GET':'POST'):Promise<T>{

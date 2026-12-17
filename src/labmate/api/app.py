@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from .. import __version__
 from ..course import courses
+from .catalog import mount_catalog
 from .schemas import Archive, NewTask, Start
 from .store import checked
 from .tasks import Tasks
@@ -87,7 +88,7 @@ def create_app(root: Path | None = None):
 
     @app.get("/api/courses")
     def list_courses():
-        return list(courses().values())
+        return list(courses(tasks.root).values())
 
     @app.post("/api/tasks")
     def create(body: NewTask):
@@ -119,4 +120,5 @@ def create_app(root: Path | None = None):
     def cancel(uid: str):
         return tasks.cancel(uid)
 
+    mount_catalog(app, tasks)
     return app

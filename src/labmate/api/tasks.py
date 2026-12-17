@@ -43,7 +43,7 @@ class Tasks:
         return self.db.put("tasks", row["id"], row)
 
     def course(self, cid):
-        course = courses().get(cid)
+        course = courses(self.root).get(cid)
         if not course:
             raise HTTPException(404, "课程不存在")
         return course
@@ -52,7 +52,8 @@ class Tasks:
         return Settings.load(self.root / ".env")
 
     def create(self, body):
-        self.course(body.course_id)
+        if self.course(body.course_id).archived:
+            raise HTTPException(409, "课程已归档")
         if not body.demo:
             safe_dir(self.root, "courses", body.course_id, "jobs", body.job).mkdir(
                 parents=True, exist_ok=True
