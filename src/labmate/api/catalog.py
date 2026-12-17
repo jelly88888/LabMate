@@ -339,10 +339,19 @@ def mount_catalog(app, tasks):
 
     @app.get("/api/materials/{docid}/image")
     def image(
-        docid: str, course_id: CourseKey, job: Job | None = None, demo: bool = False, asset: int = 0
+        docid: str,
+        course_id: CourseKey,
+        job: Job | None = None,
+        demo: bool = False,
+        asset: int = 0,
+        version: str = "",
     ):
         lib = library(tasks, course_id, job, demo)
-        if docid not in lib.docs or not 0 <= asset < 12:
+        if (
+            docid not in lib.docs
+            or not 0 <= asset < 12
+            or (version and version != lib.docs[docid].file_hash)
+        ):
             raise HTTPException(404, "找不到图片")
         try:
             return Response(lib.image(docid, asset)[2], media_type="image/jpeg")

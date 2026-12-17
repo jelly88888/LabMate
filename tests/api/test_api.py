@@ -1,4 +1,4 @@
-from conftest import wait
+from .conftest import wait
 
 
 def test_local(client):

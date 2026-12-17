@@ -1,3 +1,4 @@
+import {HistoryPage} from './Review'
 import {Workspace} from './Workspace'
 import {Courses,Materials,FilePick,Staged,useUploads} from './files'
 import {useState} from 'react'
@@ -55,6 +56,6 @@ export default function App(){
  <div className="grow"/><nav><NavLink to="/settings" title="设置"><Settings2/><span>设置</span></NavLink></nav>
  <div className="local"><span className="live"/><span>本地工作空间</span><small>v0.2.1</small></div></aside>
  <main><div className="bar"><button className="icon" aria-label="折叠侧栏" onClick={()=>setFold(!fold)}><PanelLeft/></button><div className="divider"/><FlaskConical/><span>{title}</span><span className="grow"/><button className="icon" title={dark?'浅色模式':'深色模式'} onClick={()=>{localStorage.setItem('theme',dark?'light':'dark');setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button></div>
- {courses.isError?<Empty text="无法连接到本地服务"/>:<Routes><Route path="/" element={<Welcome key={fresh} courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="/courses" element={<Courses courses={courses.data||[]}/>}/><Route path="/knowledge" element={<Materials key="knowledge" courses={courses.data||[]} knowledge/>}/><Route path="/materials" element={<Materials key="materials" courses={courses.data||[]}/>}/><Route path="/task/:uid" element={<TaskRoute courses={courses.data||[]}/>}/><Route path="*" element={<Empty text="该页面正在接入本地工作台"/>}/></Routes>}
+ {courses.isError?<Empty text="无法连接到本地服务"/>:<Routes><Route path="/" element={<Welcome key={fresh} courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="/courses" element={<Courses courses={courses.data||[]}/>}/><Route path="/knowledge" element={<Materials key="knowledge" courses={courses.data||[]} knowledge/>}/><Route path="/materials" element={<Materials key="materials" courses={courses.data||[]}/>}/><Route path="/task/:uid" element={<TaskRoute courses={courses.data||[]}/>}/><Route path="/history" element={<HistoryPage courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="*" element={<Empty text="该页面正在接入本地工作台"/>}/></Routes>}
  </main></div>
 }

@@ -1,8 +1,8 @@
 import threading
 
-from conftest import wait
-
 from labmate.session import Session
+
+from .conftest import wait
 
 
 def test_stream_reconnect_and_resume(client):
