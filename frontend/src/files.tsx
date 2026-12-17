@@ -5,6 +5,7 @@ import {useSearchParams,Link} from 'react-router-dom'
 import {api,useData,errors,jobNumber,type Course} from './api'
 import {Modal,Page,Empty,CourseIcon} from './ui'
 
+import {useConsent} from './Settings'
 export type Scope={cid:string;job:string;demo?:boolean}
 type Entry={file:File;category:string}
 export type Doc={document_id:string;original_name:string;file_name:string;file_path:string;source_type:string;file_type:string;chunks:number;assets:number;parse_status:string;category?:string;upload?:string;size:number;scope:string}
@@ -86,19 +87,21 @@ export function Materials({courses,knowledge=false}:{courses:Course[];knowledge?
  <LibraryPane key={JSON.stringify(scope)} knowledge={knowledge} scope={scope}/></Page>
 }
 function LibraryPane({scope,knowledge}:{scope:Scope;knowledge:boolean}){
+ const {allow,dialog}=useConsent(),[mode,setMode]=useState('bm25'),cfg=useData<{embedding_model:string;model:string;has_key:boolean}>('settings').data
+ const enabled=!!(cfg?.embedding_model&&cfg?.model&&cfg?.has_key)
  const u=useUploads(),client=useQueryClient(),[error,setError]=useState(''),[info,notify]=useState(''),[query,setQ]=useState(''),[result,show]=useState<{mode:string;ms:number;items:Part[];warning:string}|null>(null),[selected,select]=useState('')
  async function run(op:string){
  setError('');notify('')
  try{const params={course_id:scope.cid,job:jobNumber(scope.job)||null}
  if(op==='upload'){await u.send(scope)}
- else if(op==='search'){show(await api('knowledge/search',{...params,query}))}
+ else if(op==='search'){const body={...params,query,mode};const authorization=mode==='bm25'?'':await allow('knowledge',body,'向 '+cfg?.embedding_model+' 发送检索问题和文本片段用于 Embedding，不发送图片。');if(mode==='bm25'||authorization)show(await api('knowledge/search',{...body,authorization}))}
  else{const r=await api<{changed:number;cached:number;parts:number}>('knowledge/index',{...params,rebuild:op==='rebuild'});notify('更新 '+r.changed+' 份 · 复用 '+r.cached+' 份 · 共 '+r.parts+' 个片段')}
  if(op!=='search'){show(null);await client.invalidateQueries({queryKey:['materials?'+scopeQuery(scope)]})}
  }catch(e){setError(errors(e))}
  }
  return <>
- {knowledge&&<div className="searchArea"><h3>检索测试</h3><div className="flexline"><input className="field grow" aria-label="检索问题" placeholder="例如，STM32 定时器的预分频器有什么作用？" value={query} onChange={e=>setQ(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')run('search')}}/><button className="primary" onClick={()=>run('search')} disabled={!query.trim()}><Search/>检索</button></div><small>BM25 · 中文词项与代码标识符检索，分数越高越相关</small>
- {result&&<div><p>命中 {result.items.length} 个片段 · {result.mode} · {result.ms} ms</p>{result.items.map((e,i)=><article className="part" key={e.evidence_id}><button className="link" onClick={()=>select(e.document_id)}>#{i+1} {e.file_path} · {e.location} · {e.metadata.heading} {e.score.toFixed(4)}</button><pre>{e.content}</pre></article>)}</div>}</div>}
+ {knowledge&&<div className="searchArea">{dialog}<h3>检索测试</h3><div className="flexline"><input className="field grow" aria-label="检索问题" placeholder="例如，STM32 定时器的预分频器有什么作用？" value={query} onChange={e=>setQ(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')run('search')}}/><select aria-label="检索模式" value={mode} onChange={e=>setMode(e.target.value)}><option value="bm25">BM25</option><option disabled={!enabled} value="embedding">Embedding</option><option disabled={!enabled} value="hybrid">Hybrid</option></select><button className="primary" onClick={()=>run('search')} disabled={!query.trim()}><Search/>检索</button></div><small>{mode==="bm25"?"BM25 · 关键词相关度":mode==="embedding"?"向量余弦相似度":"RRF · 各榜 1 / (60 + 排名) 之和"} · 分数越高越相关 {!enabled&&" · Embedding 未配置"}</small>
+ {result&&<div><p>命中 {result.items.length} 个片段 · {result.mode} · {result.ms} ms {result.warning&&"向量检索不可用，已回退 BM25"}</p>{result.items.map((e,i)=><article className="part" key={e.evidence_id}><button className="link" onClick={()=>select(e.document_id)}>#{i+1} {e.file_path} · {e.location} · {e.metadata.heading} {e.score.toFixed(4)}</button><pre>{e.content}</pre></article>)}</div>}</div>}
  <div className="drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();u.add(Array.from(e.dataTransfer.files),knowledge?'教材':undefined)}}><FolderOpen/><div className="grow"><b>拖拽文件到这里</b><small className="block">单文件最大 64 MiB，确认分类后上传</small></div><FilePick uploads={u} fallback={knowledge?'教材':undefined}/><FilePick uploads={u} folder fallback={knowledge?'教材':undefined}/></div>
  <Staged uploads={u}/>{u.entries.length>0&&<button className="primary" disabled={u.busy} onClick={()=>run('upload')}>确认上传 {u.entries.length} 份</button>}
  {error&&<p className="error">{error}</p>}<p>{info}</p>

@@ -1,3 +1,4 @@
+import {useMode} from './Settings'
 import {Review} from './Review'
 import {useEffect,useRef,useState} from 'react'
 import {useQueryClient} from '@tanstack/react-query'
@@ -25,6 +26,7 @@ export function Timeline({rows}:{rows:EventRow[]}){
  {!rows.length&&<Empty text="尚无执行记录"/>}</div>
 }
 export function Workspace({uid,courses}:{uid:string;courses:Course[]}){
+ const mode=useMode()
  const detail=useData<FullTask>('tasks/'+uid),task=detail.data,client=useQueryClient(),nav=useNavigate()
  const [live,setLive]=useState<EventRow[]>([]),[busy,setBusy]=useState(false),[reconnecting,reconnect]=useState(false)
  const [answer,reply]=useState(''),[error,notify]=useState(''),u=useUploads(),bottom=useRef<HTMLDivElement>(null)
@@ -52,7 +54,7 @@ export function Workspace({uid,courses}:{uid:string;courses:Course[]}){
  if(running){await api('tasks/'+uid+'/cancel',{});return}
  await u.send(scope)
  setLive([])
- await api('tasks/'+uid+'/resume',{answer})
+ if(!await mode.execute(uid,answer,task.demo))return
  reply('')
  await detail.refetch()
  await client.invalidateQueries({queryKey:['tasks']})
@@ -75,7 +77,7 @@ export function Workspace({uid,courses}:{uid:string;courses:Course[]}){
  {task.error&&<p className="error">{task.error}</p>}<div ref={bottom}/></div></div>
  <div className="chatInput"><div className="composer" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!task.demo)u.add(Array.from(e.dataTransfer.files))}} onPaste={e=>{if(!task.demo&&e.clipboardData.files.length)u.add(Array.from(e.clipboardData.files))}}>
  <Staged uploads={u}/><textarea aria-label="补充说明" value={answer} onChange={e=>reply(e.target.value)} onKeyDown={e=>{if(!running&&e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void send()}}} placeholder={task.demo?'补充模拟说明，示例材料只读…':'回答问题、追加要求，或拖入补充材料…'}/>
- <div className="tools">{!task.demo&&<FilePick compact uploads={u}/>}<small>离线规则</small><span className="grow"/><button className="send" aria-label={running?'停止任务':'恢复任务'} onClick={send} disabled={busy||task.archived}>{running?<Square/>:<ArrowUp/>}</button></div></div>{error&&<p className="error">{error}</p>}</div>
+ <div className="tools">{!task.demo&&<FilePick compact uploads={u}/>}{task.demo?<small>离线规则</small>:mode.picker}<span className="grow"/><button className="send" aria-label={running?'停止任务':'恢复任务'} onClick={send} disabled={busy||task.archived}>{running?<Square/>:<ArrowUp/>}</button></div></div>{error&&<p className="error">{error}</p>}</div>
  </section>
  {panel&&<><div className="split" role="separator" onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={resize}/><section className="inspector" style={{width:width+'%'}}><Review key={task.updated} uid={uid} scope={scope} tab={tab||(running?'执行过程':'报告草稿')} change={change} supplement={()=>{if(window.innerWidth<=930)open(false);document.querySelector<HTMLTextAreaElement>('.chatInput textarea')?.focus()}}><Timeline rows={events}/></Review></section></>}
  </div>

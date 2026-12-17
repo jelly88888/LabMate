@@ -11,7 +11,9 @@ from fastapi.responses import JSONResponse
 from .. import __version__
 from ..course import courses
 from .catalog import mount_catalog
+from .evaluations import mount_evaluations
 from .events import mount_events
+from .options import mount_options
 from .reports import mount_reports
 from .schemas import Archive, NewTask, Start
 from .store import checked
@@ -122,6 +124,8 @@ def create_app(root: Path | None = None):
     def cancel(uid: str):
         return tasks.cancel(uid)
 
+    mount_options(app, tasks)
+    mount_evaluations(app, tasks)
     mount_reports(app, tasks)
     mount_events(app, tasks)
     mount_catalog(app, tasks)

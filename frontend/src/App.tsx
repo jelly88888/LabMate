@@ -1,10 +1,12 @@
+import {useMode,Settings} from './Settings'
+import {Evaluations} from './Evaluations'
 import {HistoryPage} from './Review'
 import {Workspace} from './Workspace'
 import {Courses,Materials,FilePick,Staged,useUploads} from './files'
 import {useState} from 'react'
 import {useQueryClient} from '@tanstack/react-query'
 import {NavLink,Routes,Route,useLocation,useNavigate,useParams} from 'react-router-dom'
-import {SquarePen,PanelsTopLeft,BookOpen,LibraryBig,FolderOpen,History,ChartNoAxesCombined,Settings2,PanelLeft,Moon,Sun,ChevronRight,FlaskConical,Monitor,ArrowUp,FilePenLine,ListChecks,ScanSearch,ChartSpline,ArrowUpRight,ChevronDown,Plus} from 'lucide-react'
+import {SquarePen,PanelsTopLeft,BookOpen,LibraryBig,FolderOpen,History,ChartNoAxesCombined,Settings2,PanelLeft,Moon,Sun,ChevronRight,FlaskConical,ArrowUp,FilePenLine,ListChecks,ScanSearch,ChartSpline,ArrowUpRight,ChevronDown,Plus} from 'lucide-react'
 import {useData,api,errors,statuses,jobNumber,type Course,type Task} from './api'
 import {CourseIcon,Next,Empty} from './ui'
 
@@ -12,6 +14,7 @@ const links=[['/','工作台',PanelsTopLeft],['/courses','我的课程',BookOpen
 const shortcuts=[['开始实验报告','请按照教师要求生成带引用的实验报告草稿。',FilePenLine],['核对实验要求','请逐条提取实验要求，标出缺失的材料。',ListChecks],['分析实验结果','请分析实验结果，核对程序预期和运行记录。',ChartSpline],['检查已有报告','请对照实验要求检查已有报告中的证据和冲突。',ScanSearch]] as const
 
 function Welcome({courses,tasks}:{courses:Course[];tasks:Task[]}){
+ const mode=useMode()
  const copy=useLocation().state?.copy as Task|undefined
  const [request,setRequest]=useState(copy?.request||''),[cid,setCid]=useState(copy?.course_id||'mcu'),[job,setJob]=useState(copy?.job||''),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const nav=useNavigate(),client=useQueryClient()
@@ -20,7 +23,7 @@ function Welcome({courses,tasks}:{courses:Course[];tasks:Task[]}){
  if(!id||!course){setError('请先选择课程并填写实验编号。');return}
  setBusy(true);setError('')
  try{if(!demo)await uploads.send({cid:course,job:id});const task=await api<Task>('tasks',{course_id:course,job:id,request:request.trim()||'请核对实验材料，生成带证据的报告草稿。',demo})
- await api('tasks/'+task.id+'/run',{})
+ await mode.execute(task.id,'',demo,true)
  await client.invalidateQueries({queryKey:['tasks']});nav('/task/'+task.id)
  }catch(e){setError(errors(e))}finally{setBusy(false)}
  }
@@ -33,7 +36,7 @@ function Welcome({courses,tasks}:{courses:Course[];tasks:Task[]}){
  <textarea value={request} id="goal" aria-label="实验任务" onChange={e=>setRequest(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void start()}}} placeholder="描述你的实验任务，或将文件拖到这里…"/>
  <div className="tools"><FilePick uploads={uploads} compact/><label className="pick"><BookOpen/><select aria-label="选择课程" value={cid} onChange={e=>setCid(e.target.value)}>{courses.filter(c=>!c.archived).map(c=><option key={c.course_id} value={c.course_id}>{c.name}</option>)}</select><ChevronDown/></label>
  <label className="job">实验<input aria-label="实验编号" placeholder="编号" value={job} inputMode="numeric" onChange={e=>setJob(e.target.value.replace(/\D/g,'').slice(0,4))}/></label>
- <span className="grow"/><span className="mode"><Monitor/>离线规则</span><button className="send" aria-label="发送任务" disabled={busy} onClick={()=>start()}><ArrowUp/></button></div>
+ <span className="grow"/>{mode.picker}<button className="send" aria-label="发送任务" disabled={busy} onClick={()=>start()}><ArrowUp/></button></div>
  </div>{error&&<p className="error">{error}</p>}
  <div className="quick">{shortcuts.map(([label,prompt,Icon])=><button key={label} onClick={()=>{setRequest(prompt);document.getElementById('goal')?.focus()}}><Icon/>{label}</button>)}</div>
  <div className="recents"><header><h3>{recent.length?'最近任务':'从教学示例开始'}</h3>{recent.length>0&&<button className="link" onClick={()=>nav('/history')}>全部历史 <ChevronRight/></button>}</header>
@@ -56,6 +59,6 @@ export default function App(){
  <div className="grow"/><nav><NavLink to="/settings" title="设置"><Settings2/><span>设置</span></NavLink></nav>
  <div className="local"><span className="live"/><span>本地工作空间</span><small>v0.2.1</small></div></aside>
  <main><div className="bar"><button className="icon" aria-label="折叠侧栏" onClick={()=>setFold(!fold)}><PanelLeft/></button><div className="divider"/><FlaskConical/><span>{title}</span><span className="grow"/><button className="icon" title={dark?'浅色模式':'深色模式'} onClick={()=>{localStorage.setItem('theme',dark?'light':'dark');setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button></div>
- {courses.isError?<Empty text="无法连接到本地服务"/>:<Routes><Route path="/" element={<Welcome key={fresh} courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="/courses" element={<Courses courses={courses.data||[]}/>}/><Route path="/knowledge" element={<Materials key="knowledge" courses={courses.data||[]} knowledge/>}/><Route path="/materials" element={<Materials key="materials" courses={courses.data||[]}/>}/><Route path="/task/:uid" element={<TaskRoute courses={courses.data||[]}/>}/><Route path="/history" element={<HistoryPage courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="*" element={<Empty text="该页面正在接入本地工作台"/>}/></Routes>}
+ {courses.isError?<Empty text="无法连接到本地服务"/>:<Routes><Route path="/" element={<Welcome key={fresh} courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="/courses" element={<Courses courses={courses.data||[]}/>}/><Route path="/knowledge" element={<Materials key="knowledge" courses={courses.data||[]} knowledge/>}/><Route path="/materials" element={<Materials key="materials" courses={courses.data||[]}/>}/><Route path="/task/:uid" element={<TaskRoute courses={courses.data||[]}/>}/><Route path="/history" element={<HistoryPage courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="/settings" element={<Settings/>}/><Route path="/evaluations" element={<Evaluations/>}/><Route path="*" element={<Empty text="该页面正在接入本地工作台"/>}/></Routes>}
  </main></div>
 }

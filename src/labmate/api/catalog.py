@@ -375,7 +375,12 @@ def mount_catalog(app, tasks):
         start = time.perf_counter()
         lib = library(tasks, body.course_id, body.job, body.demo)
         if body.mode != "bm25":
-            raise HTTPException(403, "请配置并授权 Embedding 服务")
+            from ..providers.multimodal import MultiProvider
+            from .options import consume
+
+            cfg = tasks.settings()
+            consume(tasks, cfg, body.authorization, lib, body=body)
+            lib.embedder = MultiProvider(cfg, confirmed=True)
         hits = lib.search(body.query, body.top_k, mode=body.mode)
         return {
             "mode": lib.mode,

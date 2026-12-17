@@ -19,7 +19,7 @@ def ratio(num, den):
     return round(num / den, 6) if den else None
 
 
-def score(case, root):
+def score(case, root, *, trace=False):
     course = courses()[case["course"]]
     folder = root / "examples" / "v2" / course.course_id / "jobs" / "01"
     folder.mkdir(parents=True)
@@ -77,6 +77,7 @@ def score(case, root):
     }
     return {
         "id": case["id"],
+        **({"trace": session.store.trace} if trace else {}),
         "passed": all(checks.values()),
         "failed_checks": [k for k, v in checks.items() if not v],
         "status": s.status.value,
@@ -146,7 +147,7 @@ def metrics(rows):
     }
 
 
-def benchmark(root: Path):
+def benchmark(root: Path, *, output_dir: Path | None = None):
     folder = root / "evals" / "v2"
     sets = {}
     for name in ["cases", "holdout"]:
@@ -156,7 +157,7 @@ def benchmark(root: Path):
         rows = []
         for case in json.loads(file.read_text("utf8"))["cases"]:
             with TemporaryDirectory(prefix="labmate_sim_") as tmp:
-                row = score(case, Path(tmp))
+                row = score(case, Path(tmp), trace=output_dir is not None)
             rows.append(row)
             print("PASS" if row["passed"] else "FAIL", row["id"], row["failed_checks"])
         sets[name] = {"metrics": metrics(rows), "rows": rows}
@@ -171,7 +172,7 @@ def benchmark(root: Path):
         "online_model": None,
         "human_semantic_review": None,
     }
-    destination = folder / "results.json"
+    destination = (output_dir or folder) / "results.json"
     if destination.is_symlink() or (destination.exists() and destination.stat().st_nlink != 1):
         raise ValueError("拒绝写入链接文件")
     destination.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

@@ -8,12 +8,13 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from ..config import Settings
 from ..course import courses, safe_dir
 from ..journal import directory, restore
 from ..knowledge import Library
 from ..models import Status
+from ..providers.multimodal import MultiProvider
 from ..session import Session
+from .options import consume, settings
 from .store import Store, checked, read_json
 
 
@@ -28,6 +29,8 @@ class Tasks:
         self.lock = threading.RLock()
         self.active = {}
         self.live = {}
+        self.permits = {}
+        self.secret = ""
         self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="labmate")
         for item in self.db.all("tasks"):
             if item["status"] == "running":
@@ -51,7 +54,7 @@ class Tasks:
         return course
 
     def settings(self):
-        return Settings.load(self.root / ".env")
+        return settings(self)
 
     def create(self, body):
         if self.course(body.course_id).archived:
@@ -83,7 +86,20 @@ class Tasks:
             row = self.db.get("tasks", checked(uid))
             if uid in self.active:
                 raise HTTPException(409, "任务正在执行")
-            if body.online or body.vision or body.embeddings:
+            cfg = self.settings()
+            approved = None
+            if body.online:
+                if not body.authorization:
+                    raise HTTPException(403, "请先授权在线服务")
+                approved = Library(
+                    self.root,
+                    self.course(row["course_id"]),
+                    row["job"],
+                    row["demo"],
+                    secret=cfg.api_key.get_secret_value(),
+                )
+                consume(self, cfg, body.authorization, approved, uid, body)
+            elif body.vision or body.embeddings:
                 raise HTTPException(403, "未授权在线服务")
             if row["archived"]:
                 raise HTTPException(409, "请先取消归档")
@@ -92,17 +108,16 @@ class Tasks:
             row.update(status="running", error=None)
             self.save(row)
             stop = self.active[uid] = threading.Event()
-            self.pool.submit(self.worker, row, body, stop)
+            self.pool.submit(self.worker, row, body, stop, cfg, approved)
             return {"id": uid, "status": "running"}
 
-    def worker(self, row, body, stop):
+    def worker(self, row, body, stop, cfg, approved):
         uid = row["id"]
         try:
             from time import perf_counter
 
             started = perf_counter()
-            cfg = self.settings()
-            lib = Library(
+            lib = approved or Library(
                 self.root,
                 self.course(row["course_id"]),
                 row["job"],
@@ -128,6 +143,9 @@ class Tasks:
                 previous=old,
                 answer=body.answer,
                 task_id=uid,
+                provider=MultiProvider(cfg, confirmed=True) if approved else None,
+                vision=body.vision,
+                embeddings=body.embeddings,
             )
             s = rt.state
 
