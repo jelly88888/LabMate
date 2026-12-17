@@ -16,4 +16,6 @@ uv run --frozen pytest -q -m "not live"
 uv run --frozen python evals/run.py
 ```
 
+V0.2.1 的工作台验证还应执行 `uv run --frozen python evals/v2/run.py`，在 frontend 使用锁文件安装依赖后执行 `npm.cmd run lint`、`npm.cmd test`、`npm.cmd run build`、`npm.cmd run e2e`。评测脚本会更新脱敏结果文件，若要保留基线请用临时输出目录。提交截图只能使用隔离测试生成的教学场景。涉及真实在线模型、上传或 PR 的授权按当前任务单独核实。
+
 说明实际执行的检查、未验证项及已知局限。未经要求不推送仓库或触发远程服务。

@@ -1,6 +1,6 @@
-# LabMate V0.2 工程文件树
+# LabMate V0.2.1 工程文件树
 
-共 100 个项目文件，包含两版运行代码、模拟材料、测试和文档。以下按实际工作区列出，忽略本地环境与运行数据。
+共 162 个文件，包含源码、测试、脱敏示例和文档。忽略本地环境、缓存和个人材料。
 
 ```text
 LabMate/
@@ -8,8 +8,24 @@ LabMate/
 │   └── workflows/
 │       └── offline.yml
 ├── docs/
+│   ├── screenshots/
+│   │   ├── dark.png
+│   │   ├── evaluation.png
+│   │   ├── evidence.png
+│   │   ├── home-1366.png
+│   │   ├── home-1536.png
+│   │   ├── home-1920.png
+│   │   ├── knowledge.png
+│   │   ├── trace.png
+│   │   ├── workspace-1366.png
+│   │   ├── workspace-1536.png
+│   │   └── workspace-1920.png
+│   ├── AGENT_HANDOFF.md
+│   ├── API.md
 │   ├── ARCHITECTURE.md
+│   ├── DEVELOPMENT_STATUS.md
 │   ├── INTERVIEW_GUIDE.md
+│   ├── LEARNING_GUIDE_V0.2.1.md
 │   ├── LEARNING_GUIDE_V0.2.md
 │   ├── VERSION_DIFF.md
 │   ├── agent_runtime.md
@@ -77,8 +93,49 @@ LabMate/
 │           │       └── 实验指导书.md
 │           └── knowledge/
 │               └── 电平.md
+├── frontend/
+│   ├── e2e/
+│   │   └── workspace.spec.ts
+│   ├── public/
+│   │   └── logo.svg
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── Evaluations.tsx
+│   │   ├── Review.tsx
+│   │   ├── Settings.tsx
+│   │   ├── Workspace.tsx
+│   │   ├── api.test.ts
+│   │   ├── api.ts
+│   │   ├── files.css
+│   │   ├── files.tsx
+│   │   ├── main.tsx
+│   │   ├── review.css
+│   │   ├── settings.css
+│   │   ├── style.css
+│   │   ├── ui.tsx
+│   │   └── workspace.css
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── playwright.config.ts
+│   ├── tsconfig.json
+│   └── vite.config.ts
+├── scripts/
+│   └── launch.py
 ├── src/
 │   └── labmate/
+│       ├── api/
+│       │   ├── __init__.py
+│       │   ├── app.py
+│       │   ├── catalog.py
+│       │   ├── evaluations.py
+│       │   ├── events.py
+│       │   ├── options.py
+│       │   ├── reports.py
+│       │   ├── schemas.py
+│       │   ├── store.py
+│       │   └── tasks.py
 │       ├── configs/
 │       │   └── courses/
 │       │       ├── ds.yaml
@@ -119,6 +176,15 @@ LabMate/
 │       ├── storage.py
 │       └── tools.py
 ├── tests/
+│   ├── api/
+│   │   ├── __init__.py
+│   │   ├── conftest.py
+│   │   ├── test_api.py
+│   │   ├── test_files.py
+│   │   ├── test_options.py
+│   │   ├── test_reports.py
+│   │   ├── test_restart.py
+│   │   └── test_stream.py
 │   ├── integration/
 │   │   ├── test_documents.py
 │   │   ├── test_providers.py
@@ -133,13 +199,17 @@ LabMate/
 │   │   ├── test_parsers.py
 │   │   ├── test_protocol.py
 │   │   └── test_session.py
+│   ├── browser_server.py
 │   └── conftest.py
 ├── .env.example
+├── .gitattributes
 ├── .gitignore
 ├── AGENTS.md
 ├── ARCHITECTURE.md
 ├── CHANGELOG.md
 ├── README.md
+├── Start-LabMate.bat
+├── Stop-LabMate.bat
 ├── main.py
 ├── pyproject.toml
 └── uv.lock
@@ -175,7 +245,7 @@ LabMate/
     ├── conflicts.json
     ├── review.md
     ├── run_summary.json
-    └── revision-*.json         恢复时生成，保留之前的快照
+    └── revision-*.json / .md         恢复时生成，保留之前的快照
 ```
 
 旧入口的任务仍各自保存在 runs 下，包含 state.json、trace.jsonl，核查完成后另有 report.md。项目内的 Python 缓存目录也会被 Git 忽略。

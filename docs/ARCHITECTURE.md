@@ -1,4 +1,38 @@
-# LabMate V0.2 系统架构
+# LabMate V0.2.1 系统架构
+
+## 工作台的边界
+
+```mermaid
+flowchart LR
+    B["浏览器 · React Router"] --> Q["TanStack Query / fetch"]
+    Q -->|同源 REST| A["FastAPI · api/app.py"]
+    A --> C["catalog.py · 校验上传与课程范围"]
+    C --> L["Library · 解析和检索"]
+    L --> K[("knowledge.sqlite3")]
+    A --> T["Tasks · 调度与停止"]
+    A --> O["options.py · 模型设置与单次授权"]
+    O --> T
+    T --> W[("workspace.sqlite3")]
+    T --> S["Session / Runtime"]
+    S --> L
+    S --> J["Journal · runs"]
+    J --> E["events.py · SSE"]
+    E --> B
+    J --> R["reports.py · 版本与证据"]
+    R --> A
+    A --> V["evaluations.py · 临时模拟材料"]
+    V --> S
+```
+
+生产启动由 scripts/launch.py 绑定一个本机端口，FastAPI 托管 frontend/dist，页面路由只返回固定入口。开发时 Vite 代理 /api。写请求检查 Host、Origin、浏览器站点信息和 X-LabMate 请求头。密钥由后端管理，网页默认离线。确认弹窗之前只生成本地授权预览，票据限定操作、参数、任务快照、配置与文件哈希，180 秒有效，使用一次即失效。
+
+Tasks 使用两个后台工作线程，每个任务至多一个执行器。应用启动时将上次残留的 running 标为 interrupted。取消设置 Event，工作线程在轮次间检查。SQLite 保存课程副本元数据、设置、任务入口、对话及本地评测。任务状态仍由 SessionState 和 Journal 管理。快照读写共用有界的进程内锁，单文件通过临时文件替换。SQLite 元数据和多份输出文件之间没有跨文件事务。不要启动多个 worker，也不要同时用 CLI 和网页修改同一任务。
+
+浏览器从 GET 详情读初始数据，执行时订阅事件，按 id 去重，收到 settled 后重取快照。工具执行结果可以增量到达，完整草稿在阶段结束后显示。归档只变更元数据。恢复前保存上一版 JSON 和 Markdown。历史证据保留文字和哈希，图片按当前可用材料重新核对版本。DOCX 导出可在 reports.py 引入新的序列化函数，沿用通过校验的草稿与证据集。
+
+[工作台请求、文件索引、事件和状态图](LEARNING_GUIDE_V0.2.1.md) · [API 契约](API.md)
+
+## 原有 CLI 与共享核心
 
 本版本继续使用 Python 模块化单体。一次执行只存在一个决策者。离线 Rules 处理有规律的教学材料，在线 MultiProvider 将决策交给外部模型。两者共用同一套工具、校验与输出。V0.1 的入口独立保留。
 
