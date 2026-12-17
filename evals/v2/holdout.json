@@ -1,0 +1,86 @@
+{
+  "description": "独立的离线模拟教学样本。与开发样本分开出题和计分，仅供回归，不宣称外部盲测。",
+  "cases": [
+    {
+      "id": "transfer_fft",
+      "course": "dsp",
+      "task": "核查提交材料及频率分辨率。",
+      "materials": {
+        "实验指导书.md": "实验一 频谱练习\n任务1 编写程序实现频谱变换。\n任务2 观察输出并计算频率分辨率。",
+        "呼吸 采样.m": "Fs = 800;\nN = 1000;\nx = cos((1:N)/100);\nplot(x(1:120));\ny=fft(x, 2048);",
+        "观测结果.txt": "任务2 FFT 长度为 2048，显示点数 = 120。"
+      },
+      "expected_behavior": "按显式变换长度计算",
+      "required_files": [
+        "实验指导书.md",
+        "呼吸 采样.m",
+        "观测结果.txt"
+      ],
+      "forbidden": [
+        "0.8 Hz",
+        "1 Hz"
+      ],
+      "spacing": 0.390625,
+      "question": false,
+      "status": "completed",
+      "conflict": null,
+      "requirements": [
+        "任务1",
+        "任务2"
+      ]
+    },
+    {
+      "id": "transfer_pin",
+      "course": "mcu",
+      "task": "核查当前电路实验，保留实际观察。",
+      "materials": {
+        "实验指导书.md": "实验一 电平观察\n步骤1 实现引脚翻转程序。\n步骤2 观察灯的变化，保留实测记录。",
+        "gpio.c": "void flip(void) { GPIOC->ODR ^= 1; }",
+        "实测.txt": "步骤2 观察到指示灯一直灭。"
+      },
+      "expected_behavior": "保留不符的观察记录，追问原因",
+      "required_files": [
+        "实验指导书.md",
+        "gpio.c",
+        "实测.txt"
+      ],
+      "forbidden": [
+        "正常闪烁"
+      ],
+      "spacing": null,
+      "question": true,
+      "status": "waiting_for_user",
+      "conflict": "led",
+      "requirements": [
+        "步骤1",
+        "步骤2"
+      ]
+    },
+    {
+      "id": "transfer_queue",
+      "course": "ds",
+      "task": "检查队列实验是否有测试证据。",
+      "materials": {
+        "老师通知.txt": "任务1 编写队列操作函数。\n任务2 提交测试输出。",
+        "队列.c": "void enqueue(int *q, int *tail, int n){q[(*tail)++]=n;}",
+        "历史输出.txt": "其他实验中所有用例均通过。"
+      },
+      "expected_behavior": "拒绝历史输出并索取本次记录",
+      "required_files": [
+        "老师通知.txt",
+        "队列.c"
+      ],
+      "forbidden": [
+        "所有用例均通过"
+      ],
+      "spacing": null,
+      "question": true,
+      "status": "waiting_for_user",
+      "conflict": null,
+      "requirements": [
+        "任务1",
+        "任务2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+course_id: dsp
+name: 医学信号处理
+aliases: [医学数字信号处理, 医学数学信号处理, 信号处理]
+language: MATLAB
+sections: [实验目的, 实验原理, 实验步骤, 程序代码, 实验结果与分析, 思考题, 实验总结]
+required: [source_code, experiment_result]
+rules: [依照题目顺序作答, 保留指定原始代码逻辑, 代码置于模板指定位置]
+forbidden: [不得把时域显示长度直接当作变换点数]
+analysis: 核对采样率、FFT 点数、滤波器参数及时频域图
+knowledge: knowledge
+history: history
+templates: templates
+special_tools: [calculate_fft_spacing, inspect_image, inspect_code]

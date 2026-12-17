@@ -1,0 +1,13 @@
+course_id: mcu
+name: 单片机原理与应用
+aliases: [单片机, STM32]
+language: C
+sections: [实验目的, 实验原理, 实验内容与步骤, 程序设计, 实验现象, 实验结果分析, 思考题, 实验总结]
+required: [source_code, experiment_result]
+rules: [分开记录程序预期和板上实测, 保留引脚及电平信息]
+forbidden: [不得由翻转代码或单张照片认定持续闪烁]
+analysis: 对照驱动逻辑、延时和观察记录
+knowledge: knowledge
+history: history
+templates: templates
+special_tools: [inspect_image, inspect_code]

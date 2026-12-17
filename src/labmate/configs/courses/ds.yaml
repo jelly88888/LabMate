@@ -1,0 +1,13 @@
+course_id: ds
+name: 数据结构
+aliases: [数据结构与算法]
+language: C
+sections: [数据结构定义, 算法设计, 程序实现, 测试用例, 运行结果, 时间复杂度, 空间复杂度, 实验总结]
+required: [source_code, experiment_result]
+rules: [按教师规定语言实现, 给出测试输入与输出和复杂度依据]
+forbidden: [不得把使用 C++ STL 的程序称作纯 C 实现]
+analysis: 检查数据结构、算法和测试输出
+knowledge: knowledge
+history: history
+templates: templates
+special_tools: [inspect_code]

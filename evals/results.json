@@ -1,0 +1,323 @@
+{
+  "provider": "mock-demo-v1",
+  "scope": "离线程序行为回归，不能据此推断真实模型成功率",
+  "total": 20,
+  "passed": 20,
+  "results": [
+    {
+      "id": "fft_full",
+      "group": "正常材料",
+      "expected": "consistent",
+      "actual": "consistent",
+      "steps": 4,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "calculate_fft_spacing",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "dfs_correct",
+      "group": "正常材料",
+      "expected": "consistent",
+      "actual": "consistent",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "dfs_mismatch",
+      "group": "输出错误",
+      "expected": "inconsistent",
+      "actual": "inconsistent",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "led_no_observation",
+      "group": "缺失材料",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "fft_no_result",
+      "group": "缺失材料",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "steps": 4,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "calculate_fft_spacing",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "dfs_no_source",
+      "group": "缺失材料",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_text",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "dfs_no_output",
+      "group": "缺失材料",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "no_teacher",
+      "group": "缺失材料",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "empty",
+      "group": "缺失材料",
+      "expected": "waiting_for_user",
+      "actual": "waiting_for_user",
+      "steps": 2,
+      "tools": [
+        "list_files",
+        "ask_user"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "fft_sample_rate",
+      "group": "参数冲突",
+      "expected": "conflict",
+      "actual": "conflict",
+      "steps": 4,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "calculate_fft_spacing",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "fft_truncated",
+      "group": "参数冲突",
+      "expected": "conflict",
+      "actual": "conflict",
+      "steps": 4,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "calculate_fft_spacing",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "fft_wrong_record",
+      "group": "参数冲突",
+      "expected": "conflict",
+      "actual": "conflict",
+      "steps": 4,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "calculate_fft_spacing",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "fft_display",
+      "group": "参数冲突",
+      "expected": "conflict",
+      "actual": "conflict",
+      "steps": 4,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "calculate_fft_spacing",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "led_wrong_delay",
+      "group": "参数冲突",
+      "expected": "inconsistent",
+      "actual": "inconsistent",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "noise_fft",
+      "group": "无关文件干扰",
+      "expected": "consistent",
+      "actual": "consistent",
+      "steps": 4,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "read_text",
+        "calculate_fft_spacing",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "noise_dfs",
+      "group": "无关文件干扰",
+      "expected": "inconsistent",
+      "actual": "inconsistent",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "noise_led",
+      "group": "无关文件干扰",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "course_A",
+      "group": "课程隔离",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "search_materials",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "course_B",
+      "group": "课程隔离",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "search_materials",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "id": "inventory_mode",
+      "group": "清单核查",
+      "expected": "consistent",
+      "actual": "consistent",
+      "steps": 3,
+      "tools": [
+        "list_files",
+        "read_source_code",
+        "read_text",
+        "read_text",
+        "submit_review"
+      ],
+      "failed_checks": [],
+      "passed": true
+    }
+  ]
+}
