@@ -1,5 +1,6 @@
 """工作台任务对应 Session 及 runs 下相同编号的日志，进程重启后可重新装载。"""
 
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -26,6 +27,7 @@ class Tasks:
         self.root = self.db.root
         self.lock = threading.RLock()
         self.active = {}
+        self.live = {}
         self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="labmate")
         for item in self.db.all("tasks"):
             if item["status"] == "running":
@@ -96,6 +98,9 @@ class Tasks:
     def worker(self, row, body, stop):
         uid = row["id"]
         try:
+            from time import perf_counter
+
+            started = perf_counter()
             cfg = self.settings()
             lib = Library(
                 self.root,
@@ -109,6 +114,12 @@ class Tasks:
                 if (directory(self.root, uid) / "state.json").exists()
                 else None
             )
+            if (
+                old
+                and body.answer
+                and re.search("追加要求|还需|请增加|请补充|增加要求", body.answer)
+            ):
+                old.user_request += "。" + body.answer
             rt = Session(
                 self.root,
                 lib,
@@ -119,8 +130,29 @@ class Tasks:
                 task_id=uid,
             )
             s = rt.state
+
+            def publish(row):
+                import json
+
+                with self.lock:
+                    self.live[uid].append(json.loads(rt.store.safe_json(row)))
+
+            with self.lock:
+                self.live[uid] = list(rt.store.trace)
+            rt.store.publish = publish
+            rt.store.event(
+                s,
+                "scan",
+                started,
+                action=f"扫描 {len(lib.docs)} 份材料，解析 {lib.changed} 份，复用 {lib.cache_hits} 份",
+            )
             while s.status == Status.RUNNING and not stop.is_set():
                 rt.step()
+            if stop.is_set() and s.status == Status.RUNNING:
+                rt.store.event(
+                    s, "cancel", perf_counter(), status="cancelled", action="已停止，保留最近进度"
+                )
+                rt.store.save(s)
             row["status"] = (
                 "cancelled" if stop.is_set() and s.status == Status.RUNNING else s.status.value
             )
@@ -142,6 +174,7 @@ class Tasks:
             with self.lock:
                 self.save(row)
                 self.active.pop(uid, None)
+                self.live.pop(uid, None)
 
     def cancel(self, uid):
         with self.lock:

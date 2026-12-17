@@ -1,7 +1,8 @@
+import {Workspace} from './Workspace'
 import {Courses,Materials,FilePick,Staged,useUploads} from './files'
 import {useState} from 'react'
 import {useQueryClient} from '@tanstack/react-query'
-import {NavLink,Routes,Route,useLocation,useNavigate} from 'react-router-dom'
+import {NavLink,Routes,Route,useLocation,useNavigate,useParams} from 'react-router-dom'
 import {SquarePen,PanelsTopLeft,BookOpen,LibraryBig,FolderOpen,History,ChartNoAxesCombined,Settings2,PanelLeft,Moon,Sun,ChevronRight,FlaskConical,Monitor,ArrowUp,FilePenLine,ListChecks,ScanSearch,ChartSpline,ArrowUpRight,ChevronDown,Plus} from 'lucide-react'
 import {useData,api,errors,statuses,jobNumber,type Course,type Task} from './api'
 import {CourseIcon,Next,Empty} from './ui'
@@ -10,7 +11,8 @@ const links=[['/','工作台',PanelsTopLeft],['/courses','我的课程',BookOpen
 const shortcuts=[['开始实验报告','请按照教师要求生成带引用的实验报告草稿。',FilePenLine],['核对实验要求','请逐条提取实验要求，标出缺失的材料。',ListChecks],['分析实验结果','请分析实验结果，核对程序预期和运行记录。',ChartSpline],['检查已有报告','请对照实验要求检查已有报告中的证据和冲突。',ScanSearch]] as const
 
 function Welcome({courses,tasks}:{courses:Course[];tasks:Task[]}){
- const [request,setRequest]=useState(''),[cid,setCid]=useState('mcu'),[job,setJob]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const copy=useLocation().state?.copy as Task|undefined
+ const [request,setRequest]=useState(copy?.request||''),[cid,setCid]=useState(copy?.course_id||'mcu'),[job,setJob]=useState(copy?.job||''),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const nav=useNavigate(),client=useQueryClient()
  async function start(course=cid,number=job,demo=false){
  const id=jobNumber(number)
@@ -38,6 +40,7 @@ function Welcome({courses,tasks}:{courses:Course[];tasks:Task[]}){
  </div></div>
 }
 
+function TaskRoute({courses}:{courses:Course[]}){const {uid=''}=useParams();return <Workspace key={uid} uid={uid} courses={courses}/>}
 export default function App(){
  const [fold,setFold]=useState(false),[dark,setDark]=useState(localStorage.getItem('theme')==='dark'),[fresh,newHome]=useState(0)
  const location=useLocation(),nav=useNavigate(),tasks=useData<Task[]>('tasks'),courses=useData<Course[]>('courses')
@@ -52,6 +55,6 @@ export default function App(){
  <div className="grow"/><nav><NavLink to="/settings" title="设置"><Settings2/><span>设置</span></NavLink></nav>
  <div className="local"><span className="live"/><span>本地工作空间</span><small>v0.2.1</small></div></aside>
  <main><div className="bar"><button className="icon" aria-label="折叠侧栏" onClick={()=>setFold(!fold)}><PanelLeft/></button><div className="divider"/><FlaskConical/><span>{title}</span><span className="grow"/><button className="icon" title={dark?'浅色模式':'深色模式'} onClick={()=>{localStorage.setItem('theme',dark?'light':'dark');setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button></div>
- {courses.isError?<Empty text="无法连接到本地服务"/>:<Routes><Route path="/" element={<Welcome key={fresh} courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="/courses" element={<Courses courses={courses.data||[]}/>}/><Route path="/knowledge" element={<Materials key="knowledge" courses={courses.data||[]} knowledge/>}/><Route path="/materials" element={<Materials key="materials" courses={courses.data||[]}/>}/><Route path="*" element={<Empty text="该页面正在接入本地工作台"/>}/></Routes>}
+ {courses.isError?<Empty text="无法连接到本地服务"/>:<Routes><Route path="/" element={<Welcome key={fresh} courses={courses.data||[]} tasks={tasks.data||[]}/>}/><Route path="/courses" element={<Courses courses={courses.data||[]}/>}/><Route path="/knowledge" element={<Materials key="knowledge" courses={courses.data||[]} knowledge/>}/><Route path="/materials" element={<Materials key="materials" courses={courses.data||[]}/>}/><Route path="/task/:uid" element={<TaskRoute courses={courses.data||[]}/>}/><Route path="*" element={<Empty text="该页面正在接入本地工作台"/>}/></Routes>}
  </main></div>
 }

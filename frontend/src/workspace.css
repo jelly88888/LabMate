@@ -1,0 +1,32 @@
+.work{display:flex;position:relative;flex:1;min-height:0}
+.chat,.inspector{display:flex;flex-direction:column;min-width:0}
+.chat{flex:1}
+.chatHead{padding:17px 23px;border-bottom:1px solid var(--line);gap:10px}
+.chatHead h3{margin-bottom:3px}
+.messages>div,.chatInput{max-width:780px;width:100%;margin:0 auto;padding:24px 28px}
+.chatInput{padding-top:10px}
+.chatInput .composer{border-radius:15px;padding:13px}
+.chatInput textarea{min-height:64px;font-size:14px}
+.bubble{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tint);padding:12px 17px;border-radius:14px 14px 3px 14px;width:fit-content;max-width:92%;margin:6px 0 26px auto;line-height:1.85}
+.agent header{justify-content:start;gap:9px;margin:12px 0}
+.agent header img{width:27px}
+.result{padding:4px 0 20px 36px;overflow-wrap:anywhere}
+.result p{color:var(--ink);white-space:pre-wrap;margin-top:10px;line-height:1.9}
+.result .flexline{color:var(--teal);font-size:13px}
+.processing,.traceLink{margin:10px 0 12px 34px;font-size:13px;color:var(--muted)}
+.inspector{background:var(--soft);min-width:350px}
+.split{width:1px;background:var(--line);cursor:col-resize;position:relative;touch-action:none;z-index:2}
+.split:before{content:'';position:absolute;inset:0 -4px}
+.split:after{content:'';position:absolute;top:45%;height:38px;width:4px;left:-2px;background:var(--line);border-radius:6px}
+.split:hover:after{background:var(--teal)}
+.timeline{padding:19px 24px}
+.timeline header{margin-bottom:14px}
+.timeline summary{display:flex;align-items:center;gap:12px;padding:12px 0}
+.timeline summary .node{color:var(--teal);background:var(--tint);width:25px;height:25px;border-radius:50%;display:grid;place-items:center}
+.timeline summary .node.red{color:var(--bad)}
+.timeline summary svg{width:15px}
+.timeline summary b{font-weight:550;font-size:13px}
+.timeline details{border-bottom:1px solid var(--line)}
+.timeline details small{font-size:11px}
+.detail{background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px}
+@media(max-width:930px){.inspector{position:absolute;inset:72px 0 0 auto;width:100%!important;min-width:0;z-index:4}.split{display:none}.messages>div,.chatInput{padding:17px}}

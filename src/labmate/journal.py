@@ -39,6 +39,7 @@ class Journal(RunStore):
         self._redact = None
         self.course = course
         self.trace = []
+        self.publish = None
         self.path.mkdir(parents=True, exist_ok=resume)
         if resume:
             previous = self.path / "trace.json"
@@ -73,6 +74,14 @@ class Journal(RunStore):
         refs = [e["evidence_id"] for e in data.get("evidence", []) if "evidence_id" in e]
         refs += data.get("valid_ids", [])
         args = fields.get("tool_arguments")
+        details = {
+            k: len(data[k])
+            for k in ("documents", "evidence", "requirements", "conflicts", "draft", "valid_ids")
+            if k in data
+        }
+        for key in ("spacing_hz", "functions", "parse_status", "question", "analysis", "warning"):
+            if key in data:
+                details[key] = data[key]
         self.trace.append(
             {
                 "timestamp": datetime.now(UTC).isoformat(),
@@ -87,7 +96,12 @@ class Journal(RunStore):
                 "tool_name": fields.get("tool_name"),
                 "tool_call_id": fields.get("tool_call_id"),
                 "tool_arguments": self.safe_json(args)[:450] if args is not None else None,
-                "tool_result": {"fields": list(data), "items": len(refs), "mode": data.get("mode")}
+                "tool_result": {
+                    "details": details,
+                    "fields": list(data),
+                    "items": len(refs),
+                    "mode": data.get("mode"),
+                }
                 if data
                 else None,
                 "evidence_ids": refs,
@@ -98,6 +112,9 @@ class Journal(RunStore):
                 "context_chars": fields.get("context_chars"),
             }
         )
+
+        if self.publish:
+            self.publish(self.trace[-1])
 
     def save(self, s):
         state = s.model_dump(mode="json")
