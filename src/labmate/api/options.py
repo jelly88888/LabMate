@@ -92,6 +92,7 @@ def fingerprint(tasks, cfg, lib, uid, body):
             lib.job,
             lib.demo,
             sorted((k, v.file_hash) for k, v in lib.docs.items()),
+            sorted(lib.parts),
         )
     history = None
     if uid:

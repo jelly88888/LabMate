@@ -15,6 +15,7 @@ from .journal import Journal
 from .models import Status
 from .providers.rules import Rules
 from .registry import arguments
+from .revisions import revise
 from .runtime import Runtime
 
 
@@ -68,6 +69,9 @@ class Session(Runtime):
         manifest = {k: v.file_hash for k, v in library.docs.items()}
         s.available_tools = list(self.registry.tools)
         s.mode = "online" if provider else "offline"
+        if not s.original_request:
+            s.original_request = s.user_request
+        ocr_ids = sorted(k for k, e in library.parts.items() if e.extraction_method == "ocr")
         if previous:
             self._refresh(library, answer, manifest)
         else:
@@ -81,6 +85,7 @@ class Session(Runtime):
             s.plan = ["定位本实验的要求与材料", "查找相应依据", "核对冲突和缺项", "生成并核验草稿"]
         if not s.messages:
             s.messages = initial(course, self.store.clean(s.user_request))
+        s.ocr_ids = ocr_ids
         s.manifest = manifest
         s.status = Status.PLANNING
         self.store.event(
@@ -95,7 +100,12 @@ class Session(Runtime):
         s.revision += 1
         s.pending_question = None
         s.progress_stalls = 0
-        if manifest == s.manifest and not answer:
+        revise(s, lib, self.store.clean(answer or ""), manifest)
+        if (
+            manifest == s.manifest
+            and not answer
+            and sorted(k for k, e in lib.parts.items() if e.extraction_method == "ocr") == s.ocr_ids
+        ):
             for record in s.tool_history:
                 if record.step > s.current_step - self.settings.max_steps:
                     try:
@@ -117,7 +127,24 @@ class Session(Runtime):
         if answer and answer.strip():
             text = self.store.clean(answer.strip())
             s.answers.append(text)
-            new_fact(s, "user_statement", text, "user_answer")
+            for change in s.updates:
+                if change.version != s.revision or change.kind not in {"answer", "correct"}:
+                    continue
+                if change.kind == "correct":
+                    for k, e in list(s.evidence.items()):
+                        if e.source_type == "user_statement" and any(
+                            w in change.text and w in e.content
+                            for w in ("采样率", "FFT", "LED", "下标")
+                        ):
+                            s.stale_ids.append(k)
+                            del s.evidence[k]
+                new_fact(
+                    s,
+                    "user_statement",
+                    change.text,
+                    "user_answer",
+                    metadata={"intent": change.intent},
+                )
         s.reviewed = []
         s.searched = False
         s.cited = False
@@ -131,7 +158,7 @@ class Session(Runtime):
         s.plan = ["重新核对新增或更改的材料", "复查已有结论与引用"]
 
     def model_messages(self):
-        view = compact(self.state, self.settings.context_chars)
+        view = compact(self.state, self.settings.context_chars, self.settings.context_tokens)
         self.store.event(self.state, "context", perf_counter(), context_chars=size(view))
         return view
 

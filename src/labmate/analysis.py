@@ -5,6 +5,7 @@ import re
 from .course import Course, number
 from .domain import Conflict, Evidence, Requirement, SessionState, digest
 from .registry import ToolError
+from .revisions import classify
 
 INSTRUCTION = {"teacher_requirement", "experiment_guide"}
 RECORD = {"experiment_result", "user_statement"}
@@ -21,13 +22,15 @@ def local(s, ev):
 
 
 def observation(s, ev):
-    if ev.source_type == "user_statement" and not re.search(
-        r"实测|观察|常亮|常灭|闪烁|输出|结果|测得|记录|(?:答[案复]?|解答)\s*[：:]", ev.content
-    ):
-        return False
-    if re.search(r"未(?:提供|实测|观察|运行)|没有(?:实测|记录|结果)|无法确认|待确认", ev.content):
-        return False
-    return local(s, ev) and ev.source_type in RECORD and ev.extraction_method != "metadata"
+    return (
+        local(s, ev)
+        and ev.source_type in RECORD
+        and ev.extraction_method not in {"metadata", "ocr", "vision"}
+        and classify(
+            ev.content, ev.source_type == "experiment_result", ev.metadata.get("model_label")
+        )
+        == "observation"
+    )
 
 
 def new_fact(s: SessionState, source: str, text: str, method: str, parents=(), metadata=None):
@@ -69,7 +72,7 @@ def guide_lines(s):
             int(m[0]) if (m := re.search(r"\d+", e.location)) else 0,
         ),
     ):
-        if e.source_type not in INSTRUCTION:
+        if e.source_type not in INSTRUCTION or e.metadata.get("needs_review"):
             continue
         if document != e.document_id:
             active = True
@@ -182,6 +185,11 @@ def extract(s: SessionState, course: Course, extra=()):
             and len(item) > 3
         ):
             add(item, "user")
+    reqs = [
+        r
+        for r in reqs
+        if not any(x in r.description and r.source_reference == "user" for x in s.exclusions)
+    ]
     s.task_requirements = reqs
     s.plan = [f"{r.requirement_id} · {r.description}" for r in reqs] + [
         "复核材料冲突与缺项",
@@ -196,6 +204,7 @@ def first(pattern, text):
 
 def fft_facts(evidence):
     """只解析可静态确认的简单赋值，无法确定的表达式不猜测。"""
+    evidence = [e for e in evidence if not e.metadata.get("needs_review")]
     code = [e for e in evidence if e.source_type == "source_code"]
     text = "\n".join(re.sub(r"(?m)(%|//).*", "", e.content) for e in code)
     pattern = r"(?im)(?:^|;)\s*(?:fs|sample_rate)\s*=\s*(\d+(?:\.\d+)?)\s*(?:;|$)"
@@ -207,8 +216,8 @@ def fft_facts(evidence):
     parents = [e.evidence_id for e in code]
     for e in evidence:
         if e.source_type in INSTRUCTION | {"data", "user_statement"}:
-            known = first(r"(?:xd\s*(?:的)?长度|信号长度|N)\s*(?:为|=|：|:)\s*(\d+)", e.content)
-            hz = first(r"(?:采样率|\bfs)\s*(?:为|=|：|:)\s*([0-9]+(?:\.\d+)?)", e.content)
+            known = first(r"(?:xd\s*(?:的)?长度|信号长度|N)\s*(?:为|是|=|：|:)\s*(\d+)", e.content)
+            hz = first(r"(?:采样率|\bfs)\s*(?:为|是|=|：|:)\s*([0-9]+(?:\.\d+)?)", e.content)
             if (known and not length) or (hz and not rate):
                 parents.append(e.evidence_id)
                 length = length or known
@@ -291,10 +300,14 @@ def detect(s: SessionState, course: Course, additional=()):
             (
                 "fft_points",
                 "FFT 点数",
-                r"(?:FFT\s*(?:点数|长度|points)|NFFT)\s*(?:为|=|：|:)\s*(\d+)",
+                r"(?:FFT\s*(?:点数|长度|points)|NFFT)\s*(?:为|是|=|：|:)\s*(\d+)",
             ),
-            ("sample_rate_hz", "采样率", r"(?:采样率|\bfs)\s*(?:为|=|：|:)\s*([0-9]+(?:\.\d+)?)"),
-            ("display", "显示点数", r"(?:显示点数|显示前)\s*(?:为|=|：|:)?\s*(\d+)"),
+            (
+                "sample_rate_hz",
+                "采样率",
+                r"(?:采样率|\bfs)\s*(?:为|是|=|：|:)\s*([0-9]+(?:\.\d+)?)",
+            ),
+            ("display", "显示点数", r"(?:显示点数|显示前)\s*(?:为|是|=|：|:)?\s*(\d+)"),
         ]:
             val = first(pattern, ev.content)
             if code and val and facts[key] and val != facts[key]:
@@ -333,8 +346,11 @@ def coverage(s):
                 if kind == "experiment_result":
                     match = observation(s, e)
                 elif kind == "answer":
-                    match = observation(s, e) and bool(
-                        re.search(r"(?:答[案复]?|解答)\s*[：:]", e.content)
+                    match = (
+                        local(s, e)
+                        and e.source_type in RECORD
+                        and classify(e.content) == "exercise"
+                        and bool(re.search(r"(?:答[案复]?|解答)\s*[：:]", e.content))
                     )
                 elif kind == "screenshot":
                     match = local(s, e) and (

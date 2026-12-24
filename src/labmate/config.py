@@ -16,6 +16,7 @@ class Settings(BaseModel):
     vision_model: str = ""
     embedding_model: str = ""
     max_retries: int = Field(default=2, ge=0, le=4)
+    context_tokens: int = Field(64000, ge=4000, le=1000000)
     context_chars: int = Field(default=24000, ge=4000, le=200000)
     timeout: float = Field(default=60, gt=0, le=600)
     max_steps: int = Field(default=12, ge=1, le=100)

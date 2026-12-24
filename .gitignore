@@ -27,6 +27,15 @@ frontend/playwright-report/
 *.tsbuildinfo
 *.sqlite*
 *.db
+*.onnx
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+/models/
+/.models/
+/exports/
+*.gguf
 *.pem
 *.key
 *.pfx

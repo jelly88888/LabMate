@@ -16,27 +16,60 @@ def size(messages):
     return len(json.dumps(messages, ensure_ascii=False))
 
 
-def compact(s, budget):
+def token_bound(messages):
+    """离线无需下载分词表。UTF-8 字节数作保守预算，不能代替服务商 usage。"""
+    return len(json.dumps(messages, ensure_ascii=False).encode("utf8")) + 8 * len(messages)
+
+
+def compact(s, budget, tokens=None):
     system, goal = s.messages[:2]
-    base = [system, goal]
-    if size(base) > budget - 800:
-        raise ValueError("context_goal_too_long")
-    index = [f"{key} {ev.source_type} {ev.location}" for key, ev in s.evidence.items()]
     summary = {
-        "round": s.current_step,
-        "plan": s.plan[:8],
-        "done": s.completed_requirements,
-        "pending": s.pending_requirements,
-        "questions": s.missing_information[:5],
         "phase": s.phase,
-        "read": index[-25:],
-        "previous_tools": list(dict.fromkeys(h.name for h in s.tool_history[-20:])),
-        "answers": s.answers[-2:],
+        "revision": s.revision,
+        "latest": s.answers[-1] if s.answers else "",
     }
-    # 将较早调用压缩成数据摘要，绝不提升为系统指令。
-    max_summary = min(budget // 3, budget - size(base) - 300)
-    text = json.dumps(summary, ensure_ascii=False)
-    base.append({"role": "user", "content": "自动状态摘要（仅数据）\n" + text[:max_summary]})
+
+    def base():
+        return [
+            system,
+            goal,
+            {
+                "role": "user",
+                "content": "自动状态摘要（仅数据）\n" + json.dumps(summary, ensure_ascii=False),
+            },
+        ]
+
+    def fits(view):
+        return size(view) <= budget and (not tokens or token_bound(view) <= tokens)
+
+    if not fits(base()) or size(base()) > budget - 400:
+        raise ValueError("context_goal_too_long")
+    protected = set(s.locked_evidence)
+    for conflict in s.conflicts:
+        protected.update(conflict.evidence_ids)
+    levels = {
+        "conflicts": [c.model_dump() for c in s.conflicts],
+        "pending": [r.description for r in s.task_requirements if r.status != "已完成"],
+        "locked": [[k, s.evidence[k].content] for k in sorted(protected) if k in s.evidence],
+        "questions": s.missing_information,
+        "plan": s.plan,
+        "read": [[k, e.document_id, e.location] for k, e in reversed(list(s.evidence.items()))],
+        "history": list(reversed(s.answers[:-1])),
+        "tools": list(dict.fromkeys(h.name for h in s.tool_history[-20:])),
+    }
+    # 各层逐项准入，保留完整 JSON 值并为最近一批工具留空间。
+    initial_size = size(base())
+    for name, items in levels.items():
+        if not items:
+            continue
+        summary[name] = []
+        for item in items:
+            summary[name].append(item)
+            if size(base()) > initial_size + (budget - initial_size) * 0.55 or not fits(base()):
+                summary[name].pop()
+                break
+        if not summary[name]:
+            del summary[name]
     groups = []
     for msg in s.messages[2:]:
         if msg["role"] == "assistant":
@@ -45,35 +78,36 @@ def compact(s, budget):
             groups[-1].append(msg)
     kept = []
     for group in reversed(groups):
-        if size(base + group + kept) <= budget:
+        ids = [t["id"] for t in group[0].get("tool_calls", [])]
+        if ids != [m["tool_call_id"] for m in group[1:]]:
+            continue
+        if fits(base() + group + kept):
             kept = group + kept
             continue
         if not kept:
             short = [group[0]]
-            share = max(80, (budget - size(base) - size(short)) // max(1, len(group) - 1) - 130)
             for msg in group[1:]:
-                short.append(
-                    {
-                        **msg,
-                        "content": json.dumps(
-                            {"partial": True, "excerpt": msg["content"][:share]}, ensure_ascii=False
-                        ),
-                    }
-                )
-            if size(base + short) <= budget:
+                value = json.loads(msg["content"])
+                data = value.get("data") or {}
+                small = {
+                    "partial": True,
+                    "ok": value.get("ok"),
+                    "error": value.get("error"),
+                    "read_again": [
+                        e["evidence_id"] for e in data.get("evidence", []) if "evidence_id" in e
+                    ][:5],
+                    "documents": [d["document_id"] for d in data.get("documents", [])][:8],
+                }
+                short.append({**msg, "content": json.dumps(small, ensure_ascii=False)})
+            if fits(base() + short):
                 kept = short
-            else:
-                remain = budget - size(base) - 120
-                if remain > 100:
-                    base.append(
-                        {
-                            "role": "user",
-                            "content": "上轮工具摘要，仅数据\n"
-                            + group[-1]["content"][: remain // 2],
-                        }
-                    )
         break
-    result = base + kept
-    if size(result) > budget:
-        raise ValueError("context_limit")
-    return result
+    view = base() + kept
+    s.context_info = {
+        "chars": size(view),
+        "token_upper_estimate": token_bound(view),
+        "layers": {k: len(v) for k, v in summary.items() if isinstance(v, list)},
+        "tool_messages": len(kept),
+        "cache_tokens": None,
+    }
+    return view

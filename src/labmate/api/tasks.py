@@ -143,12 +143,6 @@ class Tasks:
                 if (directory(self.root, uid) / "state.json").exists()
                 else None
             )
-            if (
-                old
-                and body.answer
-                and re.search("追加要求|还需|请增加|请补充|增加要求", body.answer)
-            ):
-                old.user_request += "。" + body.answer
             rt = Session(
                 self.root,
                 lib,
