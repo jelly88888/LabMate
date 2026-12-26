@@ -47,6 +47,8 @@ class Journal(RunStore):
         self._redact = None
         self.course = course
         self.trace = []
+        self.request_id = uuid4().hex
+        self.parent = None
         self.publish = None
         self.path.mkdir(parents=True, exist_ok=resume)
         if resume:
@@ -94,15 +96,27 @@ class Journal(RunStore):
         for key in ("spacing_hz", "functions", "parse_status", "question", "analysis", "warning"):
             if key in data:
                 details[key] = data[key]
+        span = uuid4().hex[:16]
+        if event == "model":
+            self.parent = span
         self.trace.append(
             {
                 "timestamp": datetime.now(UTC).isoformat(),
                 "task_id": state.task_id,
                 "event": event,
+                "trace_id": self.request_id,
+                "request_id": self.request_id,
+                "session_id": state.task_id,
+                "span_id": span,
+                "parent_span": self.parent if event == "tool" else None,
+                "retry": state.retries,
+                "parallel": fields.get("parallel", False),
+                "context": dict(state.context_info) if event == "context" else None,
                 "step": state.current_step,
                 "revision": state.revision,
                 "model": self.model,
-                "prompt_version": "v2",
+                "prompt_version": state.prompt_version,
+                "executor": state.executor,
                 "state": state.status.value,
                 "status": fields.get("status", state.status.value),
                 "tool_name": fields.get("tool_name"),
@@ -155,7 +169,10 @@ class Journal(RunStore):
             "failed_requests": s.failed_requests,
             "retries": s.retries,
             "retrieval_mode": s.retrieval_mode,
-            "prompt_version": "v2",
+            "prompt_version": s.prompt_version,
+            "executor": s.executor,
+            "strategy": s.strategy,
+            "cost": s.cost,
             "status": s.status.value,
             "revision": s.revision,
             "citations_validated": s.cited,

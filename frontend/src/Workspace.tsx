@@ -16,6 +16,7 @@ import {
   CircleCheck,
   Plus,
 } from "lucide-react";
+import { Debug } from "./Memory";
 import { api, useData, errors, statuses, type Task, type Course } from "./api";
 import { Empty, CourseIcon } from "./ui";
 import { FilePick, Staged, useUploads } from "./files";
@@ -231,6 +232,13 @@ export function Workspace({
               {statuses[task.status]}
             </small>
           </div>
+          <Debug uid={uid} running={running} revision={task.updated} />
+          <button
+            className="outline"
+            onClick={() => nav("/task/" + uid + "/word")}
+          >
+            Word
+          </button>
           <button
             className="icon"
             title="基于此任务新建"

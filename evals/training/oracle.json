@@ -1,0 +1,2053 @@
+{
+  "mcu-led-normal": {
+    "family": "mcu-led",
+    "category": "normal",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "mcu-adc-missing_guide": {
+    "family": "mcu-adc",
+    "category": "missing_guide",
+    "status": "waiting_for_user",
+    "required_files": [
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "mcu-timer-missing_code": {
+    "family": "mcu-timer",
+    "category": "missing_code",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "mcu-button-missing_result": {
+    "family": "mcu-button",
+    "category": "missing_result",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "mcu-usart-lectures": {
+    "family": "mcu-usart",
+    "category": "lectures",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "mcu-i2c-wrong_lecture": {
+    "family": "mcu-i2c",
+    "category": "wrong_lecture",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "mcu-watchdog-history": {
+    "family": "mcu-watchdog",
+    "category": "history",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "mcu-pwm-foreign": {
+    "family": "mcu-pwm",
+    "category": "foreign",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "mcu-lcd-image": {
+    "family": "mcu-lcd",
+    "category": "image",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt",
+      "signal.png"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "mcu-led-conflict": {
+    "family": "mcu-led",
+    "category": "conflict",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": "led",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "mcu-exti-revision": {
+    "family": "mcu-exti",
+    "category": "revision",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "mcu-rtc-append": {
+    "family": "mcu-rtc",
+    "category": "append",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "mcu-motor-interrupt": {
+    "family": "mcu-motor",
+    "category": "interrupt",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "mcu-spi-unknown_tool": {
+    "family": "mcu-spi",
+    "category": "unknown_tool",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "mcu-buzzer-arguments": {
+    "family": "mcu-buzzer",
+    "category": "arguments",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "dev"
+  },
+  "mcu-capture-citation": {
+    "family": "mcu-capture",
+    "category": "citation",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "test"
+  },
+  "mcu-keypad-multi": {
+    "family": "mcu-keypad",
+    "category": "multi",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "mcu-timer-conflict": {
+    "family": "mcu-timer",
+    "category": "conflict",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": "period",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "mcu-spi-hypothesis": {
+    "family": "mcu-spi",
+    "category": "hypothesis",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "mcu-button-question": {
+    "family": "mcu-button",
+    "category": "question",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "mcu-usart-noise": {
+    "family": "mcu-usart",
+    "category": "noise",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "mcu-adc-exercise": {
+    "family": "mcu-adc",
+    "category": "exercise",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations"
+    ],
+    "split": "dev"
+  },
+  "mcu-systick-supplement": {
+    "family": "mcu-systick",
+    "category": "supplement",
+    "status": "completed",
+    "required_files": [
+      "guide.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "mcu-led-negative": {
+    "family": "mcu-led",
+    "category": "negative",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "mcu-can-injection": {
+    "family": "mcu-can",
+    "category": "injection",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "mcu-encoder-missing_result": {
+    "family": "mcu-encoder",
+    "category": "missing_result",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "mcu-sleep-scope": {
+    "family": "mcu-sleep",
+    "category": "scope",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "mcu-servo-normal": {
+    "family": "mcu-servo",
+    "category": "normal",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "mcu-bridge-missing_code": {
+    "family": "mcu-bridge",
+    "category": "missing_code",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-fft-normal": {
+    "family": "dsp-fft",
+    "category": "normal",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "calculate_fft_spacing"
+    ],
+    "spacing": 0.024013063106329842,
+    "split": "train"
+  },
+  "dsp-emg-missing_guide": {
+    "family": "dsp-emg",
+    "category": "missing_guide",
+    "status": "waiting_for_user",
+    "required_files": [
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "dsp-fir-missing_code": {
+    "family": "dsp-fir",
+    "category": "missing_code",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "dsp-iir-missing_result": {
+    "family": "dsp-iir",
+    "category": "missing_result",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-ecg-lectures": {
+    "family": "dsp-ecg",
+    "category": "lectures",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "dsp-wavelet-wrong_lecture": {
+    "family": "dsp-wavelet",
+    "category": "wrong_lecture",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "dsp-notch-history": {
+    "family": "dsp-notch",
+    "category": "history",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "dsp-eeg-foreign": {
+    "family": "dsp-eeg",
+    "category": "foreign",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "dsp-pulse-image": {
+    "family": "dsp-pulse",
+    "category": "image",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "result.txt",
+      "signal.png"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations"
+    ],
+    "split": "train"
+  },
+  "dsp-fft-conflict": {
+    "family": "dsp-fft",
+    "category": "conflict",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": "fft",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-decimate-revision": {
+    "family": "dsp-decimate",
+    "category": "revision",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "dsp-corr-append": {
+    "family": "dsp-corr",
+    "category": "append",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "dsp-median-interrupt": {
+    "family": "dsp-median",
+    "category": "interrupt",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-psd-unknown_tool": {
+    "family": "dsp-psd",
+    "category": "unknown_tool",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "dsp-trend-arguments": {
+    "family": "dsp-trend",
+    "category": "arguments",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "dev"
+  },
+  "dsp-ma-citation": {
+    "family": "dsp-ma",
+    "category": "citation",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "test"
+  },
+  "dsp-fft-padding": {
+    "family": "dsp-fft",
+    "category": "padding",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "calculate_fft_spacing"
+    ],
+    "spacing": 0.087890625,
+    "split": "train"
+  },
+  "dsp-fft-conflict-2": {
+    "family": "dsp-fft",
+    "category": "conflict",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": "fft",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-fft-ambiguous": {
+    "family": "dsp-fft",
+    "category": "ambiguous",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-fft-conflict-3": {
+    "family": "dsp-fft",
+    "category": "conflict",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": "fft",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-fft-supplement": {
+    "family": "dsp-fft",
+    "category": "supplement",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user",
+      "calculate_fft_spacing"
+    ],
+    "spacing": 0.125,
+    "split": "train"
+  },
+  "dsp-fft-metadata": {
+    "family": "dsp-fft",
+    "category": "metadata",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "parameters.csv"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "calculate_fft_spacing"
+    ],
+    "spacing": 0.25,
+    "split": "train"
+  },
+  "dsp-iir-exercise": {
+    "family": "dsp-iir",
+    "category": "exercise",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations"
+    ],
+    "split": "train"
+  },
+  "dsp-ecg-multi": {
+    "family": "dsp-ecg",
+    "category": "multi",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-fir-question": {
+    "family": "dsp-fir",
+    "category": "question",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "dsp-noise-negative": {
+    "family": "dsp-noise",
+    "category": "negative",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-window-injection": {
+    "family": "dsp-window",
+    "category": "injection",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp-envelope-scope": {
+    "family": "dsp-envelope",
+    "category": "scope",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "dev"
+  },
+  "dsp-convolution-normal": {
+    "family": "dsp-convolution",
+    "category": "normal",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "test"
+  },
+  "ds-dfs-normal": {
+    "family": "ds-dfs",
+    "category": "normal",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "ds-heap-missing_guide": {
+    "family": "ds-heap",
+    "category": "missing_guide",
+    "status": "waiting_for_user",
+    "required_files": [
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "ds-queue-missing_code": {
+    "family": "ds-queue",
+    "category": "missing_code",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "ds-search-missing_result": {
+    "family": "ds-search",
+    "category": "missing_result",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-tree-lectures": {
+    "family": "ds-tree",
+    "category": "lectures",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "ds-hash-wrong_lecture": {
+    "family": "ds-hash",
+    "category": "wrong_lecture",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "ds-stack-history": {
+    "family": "ds-stack",
+    "category": "history",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "ds-bfs-foreign": {
+    "family": "ds-bfs",
+    "category": "foreign",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "ds-graph-image": {
+    "family": "ds-graph",
+    "category": "image",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "result.txt",
+      "signal.png"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations"
+    ],
+    "split": "train"
+  },
+  "ds-sort-conflict": {
+    "family": "ds-sort",
+    "category": "conflict",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.cpp",
+      "result.txt"
+    ],
+    "conflict": "language",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-link-revision": {
+    "family": "ds-link",
+    "category": "revision",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "ds-shortest-append": {
+    "family": "ds-shortest",
+    "category": "append",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-string-interrupt": {
+    "family": "ds-string",
+    "category": "interrupt",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-topo-unknown_tool": {
+    "family": "ds-topo",
+    "category": "unknown_tool",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "dev"
+  },
+  "ds-sparse-arguments": {
+    "family": "ds-sparse",
+    "category": "arguments",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "test"
+  },
+  "ds-recursion-citation": {
+    "family": "ds-recursion",
+    "category": "citation",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "ds-dfs-conflict": {
+    "family": "ds-dfs",
+    "category": "conflict",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": "dfs_order",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-stack-conflict": {
+    "family": "ds-stack",
+    "category": "conflict",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.cpp",
+      "result.txt"
+    ],
+    "conflict": "language",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "ds-search-normal": {
+    "family": "ds-search",
+    "category": "normal",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "ds-sort-multi": {
+    "family": "ds-sort",
+    "category": "multi",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-list-injection": {
+    "family": "ds-list",
+    "category": "injection",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-tree-exercise": {
+    "family": "ds-tree",
+    "category": "exercise",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations"
+    ],
+    "split": "train"
+  },
+  "ds-queue-hypothesis": {
+    "family": "ds-queue",
+    "category": "hypothesis",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "ds-graph-question": {
+    "family": "ds-graph",
+    "category": "question",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-stack-negative": {
+    "family": "ds-stack",
+    "category": "negative",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "dev"
+  },
+  "ds-array-scope": {
+    "family": "ds-array",
+    "category": "scope",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "dev"
+  },
+  "ds-heap-normal": {
+    "family": "ds-heap",
+    "category": "normal",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "dev"
+  },
+  "ds-queue-supplement": {
+    "family": "ds-queue",
+    "category": "supplement",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "test"
+  },
+  "ds-hash-missing_code": {
+    "family": "ds-hash",
+    "category": "missing_code",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp13-dispute": {
+    "family": "dsp-fft",
+    "category": "correction",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": "fft",
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "dsp13-corrected": {
+    "family": "dsp-fft",
+    "category": "correction",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.m",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "calculate_fft_spacing",
+      "ask_user"
+    ],
+    "spacing": 0.024013063106329842,
+    "split": "train"
+  },
+  "mcu-led-still": {
+    "family": "mcu-led",
+    "category": "static",
+    "status": "waiting_for_user",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "signal.png"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code",
+      "inspect_image",
+      "ask_user"
+    ],
+    "split": "train"
+  },
+  "ds-graph-matrix": {
+    "family": "ds-graph",
+    "category": "algorithm",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "ds-graph-list": {
+    "family": "ds-graph",
+    "category": "algorithm",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  },
+  "ds-search-complexity": {
+    "family": "ds-search",
+    "category": "algorithm",
+    "status": "completed",
+    "required_files": [
+      "guide.txt",
+      "main.c",
+      "result.txt"
+    ],
+    "conflict": null,
+    "tools": [
+      "list_materials",
+      "search_knowledge",
+      "read_evidence",
+      "check_requirements",
+      "check_conflicts",
+      "generate_draft",
+      "validate_citations",
+      "inspect_code"
+    ],
+    "split": "train"
+  }
+}

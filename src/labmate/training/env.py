@@ -1,0 +1,223 @@
+"""每个 episode 独占临时目录。策略只接收 observation，不能访问评分文件。"""
+
+import re
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter
+from uuid import uuid4
+
+from ..actions import registry
+from ..bench import fixture
+from ..config import Settings
+from ..journal import restore
+from ..models import Status, ToolCall
+from ..session import Session
+from .data import dump, load, sha
+from .reward import verify
+
+NAMES = "list_materials search_knowledge read_evidence inspect_code inspect_image check_requirements check_conflicts calculate_fft_spacing generate_draft validate_citations ask_user".split()
+
+
+def contracts():
+    tools = registry().tools
+    if set(tools) != set(NAMES):
+        raise RuntimeError("工具注册表改变，需要重新审核")
+    return [tools[k].contract() for k in NAMES]
+
+
+class Environment:
+    def __init__(self, max_steps=24, timeout=60, weights=None, secret=""):
+        if not 1 <= max_steps <= 100 or not 0 < timeout <= 600:
+            raise ValueError("预算无效")
+        self.limit = max_steps
+        self.timeout = timeout
+        self.weights = weights
+        self.secret = secret
+        self.temp = None
+
+    def close(self):
+        if self.temp:
+            self.temp.cleanup()
+        self.temp = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+
+    def reset(self, task_id, seed=401):
+        self.close()
+        self.uid = task_id
+        self.row = load("visible")[task_id]
+        self.sim = load("responses")[task_id]
+        self.temp = TemporaryDirectory(prefix="labmate_episode_")
+        self.root = Path(self.temp.name)
+        self.lib = fixture(self.root, self.row, namespace=self.uid)
+        self.settings = Settings(max_steps=self.limit, api_key=self.secret)
+        self.rt = Session(self.root, self.lib, self.row["task"], settings=self.settings)
+        gold = load("oracle")[task_id]
+        self.record = dict(
+            schema="labmate.episode.v1",
+            episode_id=uuid4().hex,
+            task_id=task_id,
+            scenario=gold["category"],
+            source_group=gold["family"],
+            split=gold["split"],
+            seed=seed,
+            dataset=load("manifest")["checksum"],
+            tools=self.rt.registry.definitions(),
+            input=deepcopy(self.rt.state.messages),
+            steps=[],
+            max_steps=self.limit,
+            timeout=self.timeout,
+            provider="manual",
+            model="external-actions",
+            revision=None,
+            errors=[],
+            fallback=None,
+        )
+        self.done = False
+        self.turn = 0
+        self.started = perf_counter()
+        self.record["contracts"] = sha(contracts())
+        return self.observation, {"episode_id": self.record["episode_id"]}
+
+    @property
+    def observation(self):
+        return deepcopy({"messages": self.rt.state.messages, "tools": self.record["tools"]})
+
+    def step(self, action):
+        if self.done or self.temp is None:
+            raise RuntimeError("请重置环境")
+        self.turn += 1
+        rt = self.rt
+        s = rt.state
+        before = s.status.value
+        start = perf_counter()
+        index = len(s.messages)
+        try:
+            items = action if isinstance(action, list) else [action]
+            calls = []
+            for i, item in enumerate(items):
+                args = item.get("arguments", {})
+                raw = args if isinstance(args, str) else dump(args)
+                calls.append(
+                    ToolCall(
+                        id=item.get("id", f"t{self.turn}_{i}"), name=item["name"], arguments=raw
+                    )
+                )
+            if not calls or len(calls) > 32 or len(set(c.id for c in calls)) != len(calls):
+                raise ValueError
+            wire = [c.model_dump() for c in calls]
+            if (
+                len(dump(wire)) > 128000
+                or (self.secret and self.secret in dump(wire))
+                or re.search(
+                    r"(?i)sk-[\w-]{10,}|bearer\s+\S+|api[_-]?key|患者|身份证|1[3-9]\d{9}\b",
+                    dump(wire),
+                )
+            ):
+                raise ValueError
+        except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+            calls = [ToolCall(id=f"bad_{self.turn}", name="invalid_action", arguments="{}")]
+        # 直接复用批处理、重复检测、工具回执和快照；没有伪造模型响应。
+        rt._before = rt.progress()
+        s.current_step += 1
+        s.messages.append(
+            {"role": "assistant", "content": None, "tool_calls": [c.wire() for c in calls]}
+        )
+        rt.batch(calls)
+        rt._finish_step(start)
+        delta = deepcopy(s.messages[index:])
+        intermediate = s.status.value
+        answer = None
+        if (
+            (
+                s.status != Status.WAITING
+                or (
+                    s.pending_question
+                    and any(
+                        s.pending_question == q or q[:8] in s.pending_question
+                        for q in s.missing_information
+                    )
+                )
+            )
+            and not s.revision
+            and self.sim.get("response")
+            and s.status in (Status.WAITING, Status.COMPLETED)
+            and self.turn < self.limit
+        ):
+            answer = self.sim["response"]
+            if self.sim.get("replacement"):
+                self.row["materials"]["result.txt"] = self.sim["replacement"]
+                self.lib = fixture(self.root, self.row, namespace=self.uid)
+            self.rt = Session(
+                self.root,
+                self.lib,
+                self.row["task"],
+                previous=restore(self.root, s.task_id),
+                answer=answer,
+                settings=self.settings,
+            )
+            self.rt.state.messages.append({"role": "user", "content": answer})
+        current = self.rt.state
+        elapsed = perf_counter() - start
+        timed = elapsed > self.timeout
+        truncated = (
+            timed
+            or current.status == Status.LIMIT
+            or (self.turn >= self.limit and current.status == Status.RUNNING)
+        )
+        terminated = not truncated and current.status in (
+            Status.FAILED,
+            Status.WAITING,
+            Status.COMPLETED,
+        )
+        self.done = terminated or truncated
+        reason = "timeout" if timed else "step_limit" if truncated else current.status.value
+        score = verify(self.uid, current, terminated, self.weights)
+        if truncated:
+            score.update(passed=False, reward=0)
+        self.record["steps"].append(
+            dict(
+                turn=self.turn,
+                before=before,
+                after=current.status.value,
+                intermediate=intermediate,
+                action=[c.model_dump() for c in calls],
+                messages=delta,
+                response=answer,
+                next_input=deepcopy(current.messages) if answer else None,
+                evidence_ids=sorted(current.evidence),
+                elapsed=elapsed,
+                reward=score["reward"],
+            )
+        )
+        self.record.update(
+            reason=reason,
+            terminated=terminated,
+            truncated=truncated,
+            score=score,
+            errors=current.errors.copy(),
+            step_count=self.turn,
+        )
+        return (
+            self.observation,
+            score["reward"],
+            terminated,
+            truncated,
+            {"reason": reason, "score": score},
+        )
+
+    def snapshot(self):
+        rec = deepcopy(self.record)
+        rec["latency"] = perf_counter() - self.started
+        return {**rec, "hash": sha(rec)}
+
+    def restore(self, record):
+        self.reset(record["task_id"], record["seed"])
+        for row in record["steps"]:
+            self.step(row["action"])
+        return self.observation

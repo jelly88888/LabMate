@@ -1,0 +1,113 @@
+.word {
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.wordGrid {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: start;
+}
+.word .wordPanel {
+  background: white;
+  padding: clamp(1rem, 2vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  min-width: 0;
+}
+.word h2,
+.wordUploads,
+.word label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.word h2 {
+  font-size: 1.1rem;
+  margin: 0 0 16px;
+}
+.word h2 svg {
+  color: var(--teal);
+}
+.word label,
+.word p,
+.word details {
+  display: block;
+  margin: 12px 0;
+}
+.word .wordPair {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 8px;
+}
+.word select,
+.word input:not([type="checkbox"], [type="file"]),
+.word textarea {
+  background: white;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 7px;
+  margin: 4px 0;
+}
+.word summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 600;
+  padding: 8px 0;
+}
+.word small {
+  display: block;
+  color: var(--muted);
+}
+.word img {
+  max-height: 120px;
+  max-width: 100%;
+}
+.word article {
+  margin: 12px 0;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
+}
+.word article p {
+  white-space: pre-wrap;
+}
+.word .wordUploads label {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  margin: 0;
+}
+.wordUploads input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wordUploads label:focus-within {
+  outline: 2px solid var(--teal);
+}
+.word [role="status"],
+.word [role="alert"],
+.wordWarning {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--teal);
+}
+.word [role="alert"],
+.wordWarning {
+  background: #fff3de;
+  color: #81521a;
+}
+@media (max-width: 1040px) {
+  .wordGrid {
+    grid-template-columns: 1fr;
+  }
+}

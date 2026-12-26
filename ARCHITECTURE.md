@@ -1,5 +1,31 @@
 # LabMate 架构
 
+## V0.4 训练与业务的边界
+
+```mermaid
+flowchart LR
+ A[visible.json] --> B[每条轨迹独立材料与索引]
+ B --> C[Environment reset / step]
+ D[Rules / Mock / 已授权模型] -->|仅动作| C
+ C -->|可见消息与工具定义| D
+ C --> E[Session 与 11 个工具]
+ W[工作台] --> E
+ E --> F[业务快照与证据]
+ G[预置回复] -->|暂停或追加| C
+ F --> H[独立 verifier]
+ I[oracle.json] --> H
+ H --> J[训练 JSONL]
+ C --> J
+ J --> K[重执行与去重]
+ K --> L[难例 / 离线格式样本 / 教师候选]
+ J --> M[组内相对优势]
+ J --> N[工作台只读摘要]
+```
+
+训练器不依赖页面 Trace，策略看不到判定条件。稳定文档标识只在训练示例中使用，正常作业延续原编号。详见 [训练环境](docs/TRAINING_V0.4.md) 和 [执行器](docs/LANGGRAPH.md)。
+
+## 早期设计
+
 [当前 V0.2.1 工作台架构和时序图](docs/ARCHITECTURE.md) · [版本差异](docs/VERSION_DIFF.md)
 
 ## V0.1 兼容入口的架构

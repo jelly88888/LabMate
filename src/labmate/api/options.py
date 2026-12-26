@@ -16,7 +16,9 @@ from pydantic import ConfigDict
 
 from ..config import Settings
 from ..journal import directory
+from ..providers.diagnostics import diagnose
 from .catalog import Search, library
+from .memory import recall
 from .schemas import Payload, Start
 from .store import checked, ordinary
 
@@ -92,6 +94,7 @@ def fingerprint(tasks, cfg, lib, uid, body):
             lib.job,
             lib.demo,
             sorted((k, v.file_hash) for k, v in lib.docs.items()),
+            sorted(lib.parts),
         )
     history = None
     if uid:
@@ -107,6 +110,7 @@ def fingerprint(tasks, cfg, lib, uid, body):
                 cfg.api_key.get_secret_value(),
                 uid,
                 history,
+                recall(tasks, uid, body),
                 scope,
                 body.model_dump(exclude={"authorization"}) if body else None,
             )
@@ -132,6 +136,7 @@ def issue(tasks, cfg, lib=None, uid="", body=None):
         tasks.permits[token] = (now + 180, fingerprint(tasks, cfg, lib, uid, body))
     return {
         "authorization": token,
+        "memories": recall(tasks, uid, body),
         "settings": public(cfg),
         "files": [{"path": d.file_path, "type": d.source_type} for d in lib.docs.values()]
         if lib
@@ -194,6 +199,22 @@ def mount_options(app, tasks):
             tasks.permits.clear()
             return get_settings()
 
+    @app.post("/api/settings/diagnostics")
+    def diagnostics():
+        return diagnose()
+
+    @app.post("/api/settings/diagnostics/authorization")
+    def authorize_diagnostic():
+        return issue(tasks, tasks.settings(), body=Probe(authorization=""))
+
+    @app.post("/api/settings/diagnostics/live")
+    def live_diagnostic(body: Probe):
+        cfg = tasks.settings()
+        consume(tasks, cfg, body.authorization, body=body)
+        if not cfg.budget or not cfg.input_price or not cfg.output_price:
+            raise HTTPException(422, "需先保存正预算与输入输出单价")
+        return diagnose(cfg, confirmed=True)
+
     @app.post("/api/settings/authorization")
     def probe_consent():
         return issue(tasks, tasks.settings())
@@ -218,7 +239,7 @@ def mount_options(app, tasks):
     @app.post("/api/tasks/{uid}/authorization")
     def authorize(uid: str, body: Start):
         row = tasks.db.get("tasks", checked(uid))
-        lib = library(tasks, row["course_id"], row["job"], row["demo"])
+        lib = library(tasks, row["course_id"], row["job"], row["demo"], chunking=body.chunking)
         return issue(tasks, tasks.settings(), lib, uid, body)
 
     @app.post("/api/knowledge/authorization")

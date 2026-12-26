@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -19,6 +19,12 @@ class NewTask(Payload):
 
 
 class Start(Payload):
+    executor: Literal["native", "langgraph"] = "native"
+    strategy: Literal["offline", "react", "plan"] = "offline"
+    local_retrieval: Literal["bm25", "hybrid", "dense", "rerank"] = "bm25"
+    chunking: Literal["structure", "fixed", "recursive", "parent_child"] = "structure"
+    memory: bool = False
+    skill: Short = "auto"
     answer: str = Field("", max_length=5000)
     online: bool = False
     vision: bool = False

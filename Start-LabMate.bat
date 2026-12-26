@@ -6,9 +6,9 @@ set PYTHONUTF8=1
 where uv >nul 2>&1 || goto :needuv
 echo [LabMate] 检查 Python 依赖，首次安装需要联网，请稍候。
 uv sync --locked --inexact || goto :failure
-if exist "frontend\dist\index.html" goto :launch
+".venv\Scripts\python.exe" "scripts\frontend_current.py" && goto :launch
 where npm.cmd >nul 2>&1 || goto :neednode
-echo [LabMate] 首次构建本地工作台。
+echo [LabMate] 构建新版工作台。
 pushd frontend
 call npm.cmd ci --no-audit --no-fund || goto :failure
 call npm.cmd run build || goto :failure

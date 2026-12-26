@@ -117,11 +117,14 @@ class Runtime:
                 "tool_calls": [call.wire() for call in reply.calls],
             }
         )
-        for call in reply.calls:
-            self._execute(call, batched=len(reply.calls) > 1)
+        self.batch(reply.calls)
         return self._finish_step(started)
 
-    def _execute(self, call: ToolCall, batched: bool) -> None:
+    def batch(self, calls):
+        for call in calls:
+            self._execute(call, batched=len(calls) > 1)
+
+    def _execute(self, call: ToolCall, batched: bool, prepared=None) -> None:
         s = self.state
         started = perf_counter()
         try:
@@ -137,7 +140,17 @@ class Runtime:
             result = ToolResult(ok=False, error="repeated_action")
             s.task_status = Status.FAILED
         else:
-            result = self.registry.invoke(self.ctx, call, batched=batched)
+            if prepared is not None:
+                result, started = prepared.result()
+                if result.ok:
+                    self.ctx.collect(
+                        [self.ctx.library.parts[e["evidence_id"]] for e in result.data["evidence"]]
+                    )
+                    marker = f"{args['document_id']}:{args.get('offset', 0)}"
+                    if marker not in s.reviewed:
+                        s.reviewed.append(marker)
+            else:
+                result = self.registry.invoke(self.ctx, call, batched=batched)
         if not result.ok:
             s.errors.append(result.error or "tool_error")
         # 即使被拒绝或取消，每个调用都必须有且仅有一个匹配的 tool 消息。
@@ -163,6 +176,7 @@ class Runtime:
             started,
             tool_call_id=call.id,
             tool_name=call.name,
+            parallel=prepared is not None,
             tool_arguments=args,
             tool_result=result.model_dump(mode="json"),
             status="ok" if result.ok else "error",

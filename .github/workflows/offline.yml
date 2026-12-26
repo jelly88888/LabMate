@@ -2,7 +2,7 @@ name: LabMate offline
 on:
   push:
   pull_request:
-    branches: [main]
+    branches: [main, feat/v0.2.1-workspace]
 
 permissions:
   contents: read
@@ -25,6 +25,11 @@ jobs:
       - run: uv run --frozen pytest -q -m "not live"
       - run: uv run --frozen python evals/run.py
       - run: uv run --frozen python evals/v2/run.py
+      - run: uv run --frozen python evals/bench/run.py --limit 3
+      - run: uv run --frozen python -m labmate.training check
+      - run: uv run --frozen python -m labmate.training group
+      - run: uv build --wheel
+      - run: uv run --frozen python scripts/verify_provider.py
 
   workspace:
     runs-on: ubuntu-latest

@@ -4,6 +4,7 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from time import perf_counter
 
 from pydantic import ValidationError
 
@@ -24,6 +25,21 @@ class Tool:
     parameters: type[Schema]
     execute: Callable[[Context, Schema], dict]
     terminal: bool = False
+
+    permission: str = "task"
+    timeout: float = 90
+    retries: int = 0
+    effect: str = "state"
+
+    def contract(self):
+        return {
+            **self.definition()["function"],
+            "output": ToolResult.model_json_schema(),
+            "permission": self.permission,
+            "timeout": self.timeout,
+            "retries": self.retries,
+            "effect": self.effect,
+        }
 
     def definition(self) -> dict:
         return {
@@ -78,6 +94,8 @@ class Registry:
         tool = self.tools.get(call.name)
         if not tool:
             return ToolResult(ok=False, error="unknown_tool")
+        if tool.permission not in getattr(ctx, "permissions", ("task",)):
+            return ToolResult(ok=False, error="permission_denied")
         if batched and tool.terminal:
             return ToolResult(ok=False, error="terminal_requires_separate_turn")
         try:
@@ -91,7 +109,17 @@ class Registry:
         except (ValueError, RecursionError):
             return ToolResult(ok=False, error="invalid_json")
         try:
-            return ToolResult(ok=True, data=tool.execute(ctx, params))
+            start = perf_counter()
+            for attempt in range(1 + (tool.retries if tool.effect == "read" else 0)):
+                try:
+                    data = tool.execute(ctx, params)
+                    if perf_counter() - start > tool.timeout:
+                        return ToolResult(ok=False, error="tool_timeout")
+                    return ToolResult(ok=True, data=data)
+                except (TimeoutError, ConnectionError):
+                    if attempt >= tool.retries or perf_counter() - start > tool.timeout:
+                        return ToolResult(ok=False, error="tool_timeout")
+            return ToolResult(ok=False, error="retry_limit")
         except ToolError as exc:
             return ToolResult(ok=False, error=str(exc))
         except Exception as exc:

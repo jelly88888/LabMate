@@ -3,6 +3,7 @@
 import json
 import re
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from time import perf_counter
 from uuid import uuid4
 
@@ -13,8 +14,10 @@ from .context import compact, initial, size
 from .domain import SessionState
 from .journal import Journal
 from .models import Status
+from .planning import plan_tool, refresh
 from .providers.rules import Rules
 from .registry import arguments
+from .revisions import revise
 from .runtime import Runtime
 
 
@@ -32,6 +35,12 @@ class Session(Runtime):
         vision=False,
         embeddings=False,
         task_id=None,
+        executor="native",
+        strategy="offline",
+        prompt_version="v3",
+        memories=None,
+        context_mode="managed",
+        skill=None,
     ):
         started = perf_counter()
         self.settings = settings or Settings()
@@ -47,8 +56,25 @@ class Session(Runtime):
             raise ValueError("恢复范围不匹配")
         if not request.strip() or not library.job:
             raise ValueError("请提供实验和目标")
+        if (
+            executor not in {"native", "langgraph"}
+            or strategy not in {"offline", "plan", "react"}
+            or prompt_version not in {"v1", "v2", "v3"}
+        ):
+            raise ValueError("配置无效")
+        s.executor, s.strategy, s.prompt_version, s.context_mode = (
+            executor,
+            strategy,
+            prompt_version,
+            context_mode,
+        )
+        s.memories = list(memories or [])
+        s.skill = skill or {}
+        s.custom_plan = False
         self.state = s
         self.registry = registry()
+        if strategy == "plan":
+            self.registry.register(plan_tool())
         self.provider = provider or Rules(s, library)
         self.ctx = Workspace(s, library, provider if vision else None)
         self.store = Journal(
@@ -68,6 +94,9 @@ class Session(Runtime):
         manifest = {k: v.file_hash for k, v in library.docs.items()}
         s.available_tools = list(self.registry.tools)
         s.mode = "online" if provider else "offline"
+        if not s.original_request:
+            s.original_request = s.user_request
+        ocr_ids = sorted(k for k, e in library.parts.items() if e.extraction_method == "ocr")
         if previous:
             self._refresh(library, answer, manifest)
         else:
@@ -80,7 +109,11 @@ class Session(Runtime):
             self.store.event(s, "init", started)
             s.plan = ["定位本实验的要求与材料", "查找相应依据", "核对冲突和缺项", "生成并核验草稿"]
         if not s.messages:
-            s.messages = initial(course, self.store.clean(s.user_request))
+            s.messages = initial(course, self.store.clean(s.user_request), prompt_version)
+        else:
+            s.messages[0] = initial(course, "", prompt_version)[0]
+        self.plan()
+        s.ocr_ids = ocr_ids
         s.manifest = manifest
         s.status = Status.PLANNING
         self.store.event(
@@ -95,7 +128,12 @@ class Session(Runtime):
         s.revision += 1
         s.pending_question = None
         s.progress_stalls = 0
-        if manifest == s.manifest and not answer:
+        revise(s, lib, self.store.clean(answer or ""), manifest)
+        if (
+            manifest == s.manifest
+            and not answer
+            and sorted(k for k, e in lib.parts.items() if e.extraction_method == "ocr") == s.ocr_ids
+        ):
             for record in s.tool_history:
                 if record.step > s.current_step - self.settings.max_steps:
                     try:
@@ -117,7 +155,24 @@ class Session(Runtime):
         if answer and answer.strip():
             text = self.store.clean(answer.strip())
             s.answers.append(text)
-            new_fact(s, "user_statement", text, "user_answer")
+            for change in s.updates:
+                if change.version != s.revision or change.kind not in {"answer", "correct"}:
+                    continue
+                if change.kind == "correct":
+                    for k, e in list(s.evidence.items()):
+                        if e.source_type == "user_statement" and any(
+                            w in change.text and w in e.content
+                            for w in ("采样率", "FFT", "LED", "下标")
+                        ):
+                            s.stale_ids.append(k)
+                            del s.evidence[k]
+                new_fact(
+                    s,
+                    "user_statement",
+                    change.text,
+                    "user_answer",
+                    metadata={"intent": change.intent},
+                )
         s.reviewed = []
         s.searched = False
         s.cited = False
@@ -130,15 +185,42 @@ class Session(Runtime):
         s.messages = []
         s.plan = ["重新核对新增或更改的材料", "复查已有结论与引用"]
 
+    def plan(self):
+        refresh(self.state)
+
     def model_messages(self):
-        view = compact(self.state, self.settings.context_chars)
+        view = compact(self.state, self.settings.context_chars, self.settings.context_tokens)
         self.store.event(self.state, "context", perf_counter(), context_chars=size(view))
         return view
+
+    def batch(self, calls):
+        # 只有互不依赖、来自不同文档的分页读取可并行。线程只改私有快照，串行提交结果。
+        if len(calls) < 2 or any(c.name not in {"read_evidence", "inspect_code"} for c in calls):
+            return super().batch(calls)
+        try:
+            ids = {arguments(c.arguments).get("document_id") for c in calls}
+        except (TypeError, ValueError, RecursionError):
+            return super().batch(calls)
+        if len(ids) != len(calls) or not ids <= self.ctx.library.docs.keys():
+            return super().batch(calls)
+
+        def prepare(c):
+            start = perf_counter()
+            ctx = Workspace(
+                self.state.model_copy(update={"evidence": {}, "reviewed": []}), self.ctx.library
+            )
+            return self.registry.invoke(ctx, c, batched=True), start
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            work = [pool.submit(prepare, c) for c in calls]
+            for c, future in zip(calls, work, strict=True):
+                self._execute(c, True, future)
 
     def progress(self):
         s = self.state
         return (
             s.phase,
+            str(s.agenda) if s.custom_plan else "",
             len(s.evidence),
             len(s.task_requirements),
             len(s.conflicts),
@@ -150,6 +232,7 @@ class Session(Runtime):
         )
 
     def step(self):
+        self.plan()
         self._before = self.progress()
         return super().step()
 
@@ -184,4 +267,9 @@ class Session(Runtime):
         retries = getattr(self.provider, "retries", 0)
         s.retries += retries - self._retry_index
         self._retry_index = retries
+        if requests and all(q.get("cost") is not None for q in requests):
+            s.cost = sum(q["cost"] for q in requests)
+        if requests:
+            s.context_info["cache_tokens"] = (requests[-1].get("usage") or {}).get("cached_tokens")
+        self.plan()
         return super()._finish_step(started)

@@ -170,7 +170,18 @@ def draft(s, course, extras):
                     "该循环只增加常数个局部变量，循环本身的辅助空间为 O(1)。",
                     [ev.evidence_id],
                 )
-    lines.extend(e.model_dump() for e in extras)
+    # 模型新增的量值必须在所引片段找到同一数值与单位。无依据时只需重写该章节。
+    for item in extras:
+        sources = "\n".join(s.evidence[k].content for k in item.evidence_ids if k in s.evidence)
+        for value in re.findall(
+            r"(?<![\d.])[-+]?\d+(?:\.\d+)?\s*(?:[kMGmµμ]?Hz|[mµμ]?s\b|m?V\b|dB|%|秒|毫秒|点|次|度)",
+            item.text,
+        ):
+            if not re.search(
+                r"(?<![\d.])" + re.escape(re.sub(r"\s+", "", value)), re.sub(r"\s+", "", sources)
+            ):
+                raise ToolError("unsupported_number:" + item.section)
+        lines.append(item.model_dump())
     if not lines and s.evidence:
         add("目的|原理", "待确认", "当前材料不足，无法核实实验结果。", [next(iter(s.evidence))])
     if lines:

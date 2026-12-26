@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, computed_field
 
 from .models import Record, Status
+from .revisions import Update
 
 Source = Literal[
     "teacher_requirement",
@@ -90,6 +91,15 @@ class SessionState(BaseModel):
     demo: bool
     status: Status = Status.INITIALIZED
     plan: list[str] = []
+    agenda: list[dict] = []
+    custom_plan: bool = False
+    executor: str = "native"
+    strategy: str = "offline"
+    context_mode: str = "managed"
+    memories: list[str] = []
+    skill: dict = {}
+    prompt_version: str = "v3"
+    cost: float | None = None
     current_step: int = 0
     available_tools: list[str] = []
     manifest: dict[str, str] = {}
@@ -105,10 +115,18 @@ class SessionState(BaseModel):
     pending_question: str | None = None
     draft: list[dict] = []
     progress_stalls: int = 0
+    original_request: str = ""
+    updates: list[Update] = []
+    exclusions: list[str] = []
+    excluded_documents: dict[str, str] = {}
+    ocr_ids: list[str] = []
+    locked_evidence: list[str] = []
+    context_info: dict = {}
     revision: int = 0
     answers: list[str] = []
     stale_ids: list[str] = []
     elapsed: float = 0.0
+    retrieval_details: dict = {}
     retrieval_mode: str = "bm25"
     phase: str = "discover"
     request_count: int = 0

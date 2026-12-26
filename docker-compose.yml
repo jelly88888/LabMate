@@ -1,0 +1,15 @@
+services:
+  labmate:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - courses:/app/courses
+      - workspace:/app/.labmate
+      - runs:/app/runs
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  courses:
+  workspace:
+  runs:

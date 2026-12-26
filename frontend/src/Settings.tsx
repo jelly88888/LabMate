@@ -15,10 +15,21 @@ type Config = {
   max_steps: number;
   context_chars: number;
   max_retries: number;
+  tool_protocol: string;
+  stream: boolean;
+  reranker_model: string;
+  evaluation_model: string;
+  context_tokens: number;
+  max_requests: number;
+  max_output: number;
+  budget: number;
+  input_price: number;
+  output_price: number;
   has_key: boolean;
   storage: string;
 };
 type Permission = {
+  memories?: string[];
   files: { path: string; type: string }[];
   settings: Config;
   authorization: string;
@@ -48,6 +59,9 @@ export function useConsent() {
         {pending.ask.settings.base_url} · {pending.ask.settings.model}
       </p>
       <p>{pending.message}</p>
+      {pending.ask.memories?.map((m, i) => (
+        <p key={i}>授权记忆 · {m}</p>
+      ))}
       {pending.ask.files.length > 0 && (
         <details open>
           <summary>授权范围内共 {pending.ask.files.length} 份材料</summary>
@@ -81,6 +95,16 @@ export function useMode() {
   const { data: cfg } = useData<Config>("settings"),
     [mode, setMode] = useState("local"),
     { allow, dialog } = useConsent();
+  const [options, setOptions] = useState({
+    executor: "native",
+    strategy: "offline",
+    local_retrieval: "bm25",
+    chunking: "structure",
+    memory: false,
+    skill: "auto",
+  });
+  const [visible, toggle] = useState(false);
+  const skills = useData<{ name: string }[]>("skills", visible);
   async function execute(
     id: string,
     answer = "",
@@ -91,7 +115,7 @@ export function useMode() {
       online = mode !== "local" && !demo,
       vision = online && mode.includes("vision"),
       embeddings = online && mode.includes("vector");
-    const body = { online, vision, embeddings, answer };
+    const body = { ...options, online, vision, embeddings, answer };
     const authorization = online
       ? await allow(
           action,
@@ -141,6 +165,81 @@ export function useMode() {
           )}
         </select>
       </label>
+      <button type="button" className="mode" onClick={() => toggle(true)}>
+        {options.executor === "native" ? "Native" : "LangGraph"} · 策略
+      </button>
+      {visible && (
+        <Modal title="执行选项" close={() => toggle(false)}>
+          <div className="form">
+            {(
+              [
+                ["executor", "执行器", ["native", "langgraph"]],
+                ["strategy", "决策策略", ["offline", "react", "plan"]],
+                [
+                  "local_retrieval",
+                  "本地检索",
+                  ["bm25", "dense", "hybrid", "rerank"],
+                ],
+                [
+                  "chunking",
+                  "切分方法",
+                  ["structure", "fixed", "recursive", "parent_child"],
+                ],
+                [
+                  "skill",
+                  "课程技能",
+                  ["auto", ...(skills.data || []).map((s) => s.name)],
+                ],
+              ] as const
+            ).map(([field, label, choices]) => (
+              <label key={field}>
+                {label}
+                <select
+                  value={options[field]}
+                  onChange={(e) =>
+                    setOptions({ ...options, [field]: e.target.value })
+                  }
+                >
+                  {choices.map((c) => (
+                    <option key={c} value={c}>
+                      {(
+                        {
+                          offline: "默认 · 离线规则 / 在线 ReAct",
+                          plan: "Plan-and-Execute",
+                          react: "ReAct",
+                          native: "Native",
+                          langgraph: "LangGraph",
+                          auto: "自动匹配",
+                          structure: "按结构",
+                          fixed: "定长",
+                          recursive: "递归",
+                          parent_child: "父子块",
+                        } as Record<string, string>
+                      )[c] || c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <label>
+              <input
+                type="checkbox"
+                checked={options.memory}
+                onChange={(e) =>
+                  setOptions({ ...options, memory: e.target.checked })
+                }
+              />{" "}
+              召回已确认记忆，保存本轮候选
+            </label>
+          </div>
+          <p>
+            离线模式下由规则模拟策略。教学示例强制离线，隔离个人记忆。在线向量优先于本地检索。
+          </p>
+          <button className="primary" onClick={() => toggle(false)}>
+            应用选项
+          </button>
+        </Modal>
+      )}
       {dialog}
     </>
   );
@@ -168,6 +267,40 @@ function Editor({
     [info, hint] = useState(""),
     [busy, setBusy] = useState(false);
   const { allow, dialog } = useConsent();
+  const [diag, show] = useState<{
+    mode: string;
+    checks: Record<string, string>;
+    token_usage: ({ total_tokens: number } | null)[];
+  }>();
+  async function probe(live = false) {
+    setBusy(true);
+    fail("");
+    show(undefined);
+    try {
+      const path = "settings/diagnostics";
+      const authorization = live
+        ? await allow(
+            path,
+            {},
+            (c) =>
+              "发送合成文本和红色图片，检测已保存模型能力。预算 " +
+              c.budget +
+              "，可能产生费用。",
+          )
+        : "";
+      if (!live || authorization)
+        show(
+          await api(
+            path + (live ? "/live" : ""),
+            live ? { authorization } : {},
+          ),
+        );
+    } catch (e) {
+      fail(errors(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function update(test = false) {
     fail("");
     hint("");
@@ -241,6 +374,14 @@ function Editor({
             ["model", "对话模型"],
             ["vision_model", "视觉模型"],
             ["embedding_model", "Embedding 模型"],
+            ["reranker_model", "重排模型"],
+            ["evaluation_model", "评审模型"],
+            ["context_tokens", "上下文 Token 预算"],
+            ["max_requests", "最大请求数"],
+            ["max_output", "最大输出 Token"],
+            ["budget", "本次预算（0 不限金额）"],
+            ["input_price", "每百万输入 Token 单价"],
+            ["output_price", "每百万输出 Token 单价"],
             ["temperature", "Temperature · 需模型支持"],
             ["max_steps", "最大轮数"],
             ["timeout", "超时（秒）"],
@@ -266,6 +407,25 @@ function Editor({
             />
           </label>
         ))}
+        <label>
+          动作协议
+          <select
+            value={values.tool_protocol}
+            onChange={(e) => set({ ...values, tool_protocol: e.target.value })}
+          >
+            <option value="native">原生函数调用</option>
+            <option value="structured">结构化输出</option>
+            <option value="json">JSON 兼容</option>
+          </select>
+        </label>
+        <label>
+          流式接收
+          <input
+            type="checkbox"
+            checked={values.stream}
+            onChange={(e) => set({ ...values, stream: e.target.checked })}
+          />
+        </label>
         {has_key && (
           <label>
             清除网页密钥并停用环境密钥
@@ -292,6 +452,38 @@ function Editor({
       </form>
       {error && <p className="error">{error}</p>}
       {info && <p>{info}</p>}
+      <h3>模型能力诊断</h3>
+      <p>单价按所有模型中的最高值填写。预算为估算值，最终以服务商账单为准。</p>
+      <div className="actions">
+        <button className="outline" disabled={busy} onClick={() => probe()}>
+          Mock 协议自检
+        </button>
+        <button
+          className="outline"
+          disabled={busy || !has_key}
+          onClick={() => probe(true)}
+        >
+          在线合成探测
+        </button>
+      </div>
+      {diag && (
+        <div className="notice">
+          <strong>
+            {diag.mode} ·{" "}
+            {diag.token_usage.every((t) => t?.total_tokens != null)
+              ? diag.token_usage.reduce(
+                  (n, t) => n + (t?.total_tokens || 0),
+                  0,
+                ) + " Token"
+              : "用量未知"}
+          </strong>
+          {Object.entries(diag.checks).map(([key, value]) => (
+            <div key={key}>
+              {key} · {value}
+            </div>
+          ))}
+        </div>
+      )}
       {dialog}
     </Page>
   );

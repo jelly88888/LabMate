@@ -1,4 +1,11 @@
 import { useMode, Settings } from "./Settings";
+import { Rag } from "./Rag";
+import { Media } from "./Media";
+import { Memory } from "./Memory";
+import { Word } from "./Word";
+import { Brain, Images, TextSearch } from "lucide-react";
+import { Bench } from "./Bench";
+import { Gauge } from "lucide-react";
 import { Evaluations } from "./Evaluations";
 import { HistoryPage } from "./Review";
 import { Workspace } from "./Workspace";
@@ -53,8 +60,12 @@ const links = [
   ["/courses", "我的课程", BookOpen],
   ["/knowledge", "知识库", LibraryBig],
   ["/materials", "实验材料", FolderOpen],
+  ["/rag", "检索实验室", TextSearch],
+  ["/media", "多模态分析", Images],
+  ["/memory", "个人记忆", Brain],
   ["/history", "历史任务", History],
   ["/evaluations", "评测中心", ChartNoAxesCombined],
+  ["/bench", "LabMate-Bench", Gauge],
   ["/settings", "设置", Settings2],
 ] as const;
 const shortcuts = [
@@ -301,6 +312,9 @@ function Welcome({ courses, tasks }: { courses: Course[]; tasks: Task[] }) {
   );
 }
 
+function WordRoute() {
+  return <Word uid={useParams().uid || ""} />;
+}
 function TaskRoute({ courses }: { courses: Course[] }) {
   const { uid = "" } = useParams();
   return <Workspace key={uid} uid={uid} courses={courses} />;
@@ -326,7 +340,7 @@ export default function App() {
           <img src="/logo.svg" alt="" />
           <div>
             <strong>LabMate</strong>
-            <small>Personal Laboratory Agent</small>
+            <small>Personal Academic Agent</small>
           </div>
         </div>
         <button className="new" title="新建任务" onClick={create}>
@@ -375,7 +389,7 @@ export default function App() {
         <div className="local">
           <span className="live" />
           <span>本地工作空间</span>
-          <small>v0.2.1</small>
+          <small>v0.4.0</small>
         </div>
       </aside>
       <main>
@@ -449,6 +463,14 @@ export default function App() {
                 />
               }
             />
+            <Route path="/task/:uid/word" element={<WordRoute />} />
+            <Route path="/rag" element={<Rag courses={courses.data || []} />} />
+            <Route
+              path="/media"
+              element={<Media courses={courses.data || []} />}
+            />
+            <Route path="/memory" element={<Memory />} />
+            <Route path="/bench" element={<Bench />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/evaluations" element={<Evaluations />} />
             <Route

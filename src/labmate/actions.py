@@ -10,6 +10,8 @@ from .analysis import coverage, detect, extract, fft_facts, new_fact
 from .domain import SessionState, Source
 from .draft import Sentence, draft, validate
 from .knowledge import Library
+from .media import VisualRequest, inspect_visual
+from .media.project import inspect_project
 from .models import Question, Schema, Status, Text
 from .registry import Registry, Tool, ToolError
 from .tools import FFT, Empty
@@ -20,7 +22,18 @@ TOOLS = []
 
 def tool(description, params, terminal=False):
     def register(fn):
-        TOOLS.append(Tool(fn.__name__, description, params, fn, terminal))
+        read = fn.__name__ in ("inspect_code", "read_evidence")
+        TOOLS.append(
+            Tool(
+                fn.__name__,
+                description,
+                params,
+                fn,
+                terminal,
+                effect="read" if read else "state",
+                retries=int(read),
+            )
+        )
         return fn
 
     return register
@@ -56,6 +69,7 @@ class Search(Schema):
 
 
 class Slice(Schema):
+    project: bool = False
     document_id: Text
     offset: int = Field(0, ge=0, le=400)
     limit: int = Field(5, ge=1, le=10)
@@ -64,11 +78,6 @@ class Slice(Schema):
 class EvidenceRequest(Slice):
     document_id: Text | None = None
     evidence_id: Text | None = None
-
-
-class ImageRequest(Schema):
-    document_id: Text
-    asset: int = Field(0, ge=0, le=11)
 
 
 class Calc(FFT):
@@ -107,7 +116,14 @@ class Differences(Schema):
     additional: list[Difference] = Field(default_factory=list, max_length=12)
 
 
+class Chapter(Schema):
+    section: Text
+    objective: Text
+    lines: list[Sentence] = Field(min_length=1, max_length=15)
+
+
 class Draft(Schema):
+    chapters: list[Chapter] = Field(default_factory=list, max_length=16)
     additions: list[Sentence] = Field(default_factory=list, max_length=60)
 
 
@@ -125,6 +141,7 @@ def list_materials(ctx, _):
 def search_knowledge(ctx, p):
     hits = ctx.library.search(p.query, p.top_k, p.source_type)
     ctx.state.searched = True
+    ctx.state.retrieval_details = getattr(ctx.library, "explanation", {}) or {}
     ctx.state.retrieval_mode = ctx.library.mode
     return {"mode": ctx.library.mode, "evidence": ctx.collect(hits), "warning": ctx.library.warning}
 
@@ -167,6 +184,8 @@ def inspect_code(ctx, p):
     if not doc or doc.source_type != "source_code":
         raise ToolError("not_source_code")
     result = read(ctx, p)
+    if p.project:
+        result["project"] = inspect_project(ctx.library, ctx.state.task_requirements)
     code = "\n".join(e["content"] for e in result["evidence"])
     result["functions"] = re.findall(
         r"(?m)^(?:def\s+|function\s+(?:\w+\s*=\s*)?|(?:static\s+)?\w+\s+)(\w+)\s*\(", code
@@ -179,30 +198,9 @@ def inspect_code(ctx, p):
     return result
 
 
-@tool("提取原图、内嵌图或关键帧。仅授权视觉服务后分析当前单帧。", ImageRequest)
+@tool("静态图、OCR、多图对照与有序视频采样。", VisualRequest)
 def inspect_image(ctx, p):
-    ev = next(
-        (
-            e
-            for e in ctx.library.parts.values()
-            if e.document_id == p.document_id and e.metadata.get("asset") == p.asset
-        ),
-        None,
-    )
-    if not ev:
-        raise ToolError("unknown_asset")
-    result = {"evidence": ctx.collect([ev]), "parse_status": "partial"}
-    if ctx.vision:
-        name, _, raw = ctx.library.image(p.document_id, p.asset)
-        answer = ctx.vision.inspect(raw)
-        derived = new_fact(
-            ctx.state, "model_inference", answer, "vision", [ev.evidence_id], {"asset_name": name}
-        )
-        result["evidence"] += ctx.collect([derived])
-        result["analysis"] = "single_frame"
-    else:
-        result["analysis"] = "vision_not_enabled"
-    return result
+    return inspect_visual(ctx, p)
 
 
 @tool(
@@ -217,6 +215,14 @@ def check_requirements(ctx, p):
     s.draft = []
     return {
         "requirements": [r.model_dump() for r in s.task_requirements],
+        "writing_plan": [
+            {
+                "section": r.output_section,
+                "requirement": r.description,
+                "sources": r.linked_evidence,
+            }
+            for r in s.task_requirements
+        ],
         "questions": s.missing_information,
     }
 
@@ -264,7 +270,14 @@ def generate_draft(ctx, p):
     s = ctx.state
     if not s.checked or not s.task_requirements or s.phase != "conflicts":
         raise ToolError("check_requirements_and_conflicts_first")
-    draft(s, ctx.library.course, p.additions)
+    extras = list(p.additions)
+    for chapter in p.chapters:
+        if any(line.section != chapter.section for line in chapter.lines):
+            raise ToolError("chapter_mismatch")
+        extras.extend(chapter.lines)
+    if len(extras) > 100:
+        raise ToolError("too_many_sentences")
+    draft(s, ctx.library.course, extras)
     return {"draft": s.draft, "questions": s.missing_information}
 
 
