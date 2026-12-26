@@ -130,6 +130,9 @@ def group(uid, k=4, seed=401, workers=2, **opts):
 
 
 def replay(r):
+    from .schema import Episode
+
+    Episode.model_validate(r)
     if (
         r["schema"] != "labmate.episode.v1"
         or sha({k: v for k, v in r.items() if k != "hash"}) != r["hash"]

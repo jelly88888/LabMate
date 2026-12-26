@@ -1,4 +1,20 @@
-# LabMate V0.2.1 · Personal Laboratory Agent
+# LabMate V0.4 · A Multimodal Personal Academic Agent
+
+从实际实验工具交互中生成可审计轨迹。V0.4 实现训练环境、独立评分、回放、组采样与 SFT 格式导出。尚未蒸馏教师模型或训练 Qwen 权重。
+
+**[V0.4 实验与面试手册](docs/TRAINING_V0.4.md)** · [轨迹契约](evals/training/episode.schema.json) · [评分结果](evals/training/results.json) · [架构图](ARCHITECTURE.md) · [工作台学习指南](docs/LEARNING_GUIDE_V0.3.md)
+
+```powershell
+uv sync --locked
+.\Train-Smoke.bat --ci
+uv run --frozen python -m labmate.training batch --provider mock
+```
+
+93 项合成任务分为 57 训练、18 开发和 18 测试。Rules 与 Mock 分别通过 90 项，三次伪引用注错均被拦截。只验证环境行为。双击 Start-LabMate.bat，在 LabMate-Bench 展开训练环境查看本地奖励。
+
+## 实验工作台
+
+任务页提供自研和 LangGraph 执行器、开发者调试与 Word 副本。另见 [模型设置](docs/LLM_PROVIDER.md)、[检索](docs/RAG_PIPELINE.md)、[多模态](docs/MULTIMODAL.md)、[记忆](docs/MEMORY.md)、[Word](docs/WORD_GENERATION.md)、[MCP](docs/MCP.md)、[评测](docs/EVALUATION.md)。下文保留原有工作台和 CLI 使用说明。
 
 在本机把实验指导书、课件、程序和运行记录整理成可核查的报告草稿。左侧切换课程和历史任务，中间补材料，右侧查看报告、原文引用与真实工具调用。默认使用离线规则决策器，真实模型需自行配置并逐次确认。
 

@@ -1,0 +1,348 @@
+{
+  "$defs": {
+    "ToolCall": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 1600,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "arguments": {
+          "title": "Arguments",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "arguments"
+      ],
+      "title": "ToolCall",
+      "type": "object"
+    },
+    "Turn": {
+      "additionalProperties": false,
+      "properties": {
+        "turn": {
+          "minimum": 1,
+          "title": "Turn",
+          "type": "integer"
+        },
+        "before": {
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "title": "After",
+          "type": "string"
+        },
+        "intermediate": {
+          "title": "Intermediate",
+          "type": "string"
+        },
+        "action": {
+          "items": {
+            "$ref": "#/$defs/ToolCall"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Action",
+          "type": "array"
+        },
+        "messages": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Messages",
+          "type": "array"
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Response"
+        },
+        "next_input": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Next Input"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "elapsed": {
+          "minimum": 0,
+          "title": "Elapsed",
+          "type": "number"
+        },
+        "reward": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Reward",
+          "type": "number"
+        }
+      },
+      "required": [
+        "turn",
+        "before",
+        "after",
+        "intermediate",
+        "action",
+        "messages",
+        "response",
+        "next_input",
+        "evidence_ids",
+        "elapsed",
+        "reward"
+      ],
+      "title": "Turn",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "labmate.episode.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "episode_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Episode Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "scenario": {
+      "title": "Scenario",
+      "type": "string"
+    },
+    "source_group": {
+      "title": "Source Group",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "dev",
+        "test"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "dataset": {
+      "title": "Dataset",
+      "type": "string"
+    },
+    "tools": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "maxItems": 11,
+      "minItems": 11,
+      "title": "Tools",
+      "type": "array"
+    },
+    "input": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Input",
+      "type": "array"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Turn"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "max_steps": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Steps",
+      "type": "integer"
+    },
+    "timeout": {
+      "exclusiveMinimum": 0,
+      "maximum": 600,
+      "title": "Timeout",
+      "type": "number"
+    },
+    "provider": {
+      "enum": [
+        "manual",
+        "mock",
+        "rules",
+        "teacher",
+        "student"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "revision": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Revision"
+    },
+    "errors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "fallback": {
+      "title": "Fallback",
+      "type": "null"
+    },
+    "contracts": {
+      "title": "Contracts",
+      "type": "string"
+    },
+    "temperature": {
+      "default": 0,
+      "title": "Temperature",
+      "type": "number"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "terminated": {
+      "title": "Terminated",
+      "type": "boolean"
+    },
+    "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+    },
+    "score": {
+      "additionalProperties": true,
+      "title": "Score",
+      "type": "object"
+    },
+    "step_count": {
+      "title": "Step Count",
+      "type": "integer"
+    },
+    "cost": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cost"
+    },
+    "usage": {
+      "default": [],
+      "items": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Usage",
+      "type": "array"
+    },
+    "retries": {
+      "default": 0,
+      "title": "Retries",
+      "type": "integer"
+    },
+    "latency": {
+      "minimum": 0,
+      "title": "Latency",
+      "type": "number"
+    },
+    "hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "episode_id",
+    "task_id",
+    "scenario",
+    "source_group",
+    "split",
+    "seed",
+    "dataset",
+    "tools",
+    "input",
+    "steps",
+    "max_steps",
+    "timeout",
+    "provider",
+    "model",
+    "revision",
+    "errors",
+    "fallback",
+    "contracts",
+    "reason",
+    "terminated",
+    "truncated",
+    "score",
+    "step_count",
+    "latency",
+    "hash"
+  ],
+  "title": "Episode",
+  "type": "object"
+}

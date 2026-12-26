@@ -108,3 +108,38 @@ def test_mock_and_gate():
     assert rollout("dsp-fft-normal", provider="mock")["score"]["numeric"]
     with pytest.raises(PermissionError):
         rollout("dsp-fft-normal", provider="teacher")
+
+
+def test_negative_pool_is_not_training_data(tmp_path):
+    r = rollout("ds-recursion-citation")
+    assert not r["score"]["passed"] and r["score"]["reward"] == 0
+    assert export([r], tmp_path)["hard"] == 1
+    assert not (tmp_path / "teacher.jsonl").read_text("utf8")
+
+
+def test_hallucination_leakage_and_no_progress():
+    r = rollout("mcu-led-normal")
+    with Environment() as env:
+        env.restore(r)
+        s = env.rt.state
+        s.draft.append(dict(kind="分析", text="观察到正常闪烁", evidence_ids=list(s.evidence)[:1]))
+        assert verify(r["task_id"], s, True)["reward"] == 0
+        s.draft.pop()
+        next(iter(s.evidence.values())).course_id = "ds"
+        assert "cross_course" in verify(r["task_id"], s, True)["violations"]
+        env.reset("mcu-led-normal")
+        _, reward, _, _, info = env.step(
+            {"name": "ask_user", "arguments": {"question": "请重新上传全部资料"}}
+        )
+        assert not info["score"]["passed"] and reward == 0
+
+
+def test_all_eleven_executed():
+    used = set()
+    for task in ["mcu-led-still", "dsp-fft-normal"]:
+        r = rollout(task)
+        for turn in r["steps"]:
+            for call, result in zip(turn["action"], turn["messages"][1:], strict=True):
+                if json.loads(result["content"])["ok"]:
+                    used.add(call["name"])
+    assert used == {t["name"] for t in contracts()}
