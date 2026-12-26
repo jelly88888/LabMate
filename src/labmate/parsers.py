@@ -6,6 +6,7 @@ import json
 import math
 import re
 import zipfile
+from collections import defaultdict
 from collections.abc import Callable, Iterator
 from itertools import islice
 from pathlib import Path
@@ -48,23 +49,48 @@ def text_parts(raw, doc):
             nums = re.findall(r"L(\d+)", loc)
             yield Part(location=loc, content=text, line_range=(int(nums[0]), int(nums[-1])))
         return
+    from .media.project import C_FN, MAT
+
     lines = decode(raw).splitlines()
+    pattern = {
+        ".m": MAT,
+        ".py": re.compile(r"^\s*(?:async\s+)?def\s+(\w+)"),
+    }.get(doc.file_type, C_FN)
     start = 0
+    function = ""
     # 优先在函数定义处断开，同时限制超长函数的片段大小。
     for i, line in enumerate(lines):
-        if i > start and (
-            re.match(r"^(?:def |function |(?:static\s+)?[\w*]+\s+\w+\s*\()", line)
-            or i - start >= 60
-            or sum(map(len, lines[start:i])) > 1400
-        ):
-            yield from code_block(lines, start, i)
+        signature = pattern.match(
+            line if doc.file_type in {".m", ".py"} else "\n".join(lines[i : i + 3])[:1200]
+        )
+        if signature:
+            boundary = i
+            # MATLAB 的函数说明常放在定义之前，保留紧邻的注释。
+            if doc.file_type == ".m":
+                while boundary > start and lines[boundary - 1].lstrip().startswith("%"):
+                    boundary -= 1
+            if boundary > start:
+                yield from code_block(lines, start, boundary, function)
+                start = boundary
+            function = signature[1]
+        elif i - start >= 60 or sum(map(len, lines[start:i])) > 1400:
+            yield from code_block(lines, start, i, function)
             start = i
-    yield from code_block(lines, start, len(lines))
+    yield from code_block(lines, start, len(lines), function)
 
 
-def code_block(lines, start, end):
+def code_block(lines, start, end, function):
     for loc, text in _chunks(f"L{start + 1}-L{end}", "\n".join(lines[start:end])):
-        yield Part(location=loc, content=text, line_range=(start + 1, end))
+        yield Part(
+            location=loc, content=text, line_range=(start + 1, end), metadata={"function": function}
+        )
+
+
+@parser(".uvproj", ".uvprojx", ".ioc")
+def project_config(raw, doc):
+    from .media.project import config_parts
+
+    yield from config_parts(raw, doc)
 
 
 @parser(".yaml", ".yml", ".json")
@@ -174,36 +200,71 @@ def picture(raw: bytes) -> tuple[dict, bytes]:
         return meta, buf.getvalue()
 
 
+def _anchors(raw, ext):
+    """按内嵌对象关系定位图片。只读取打包的部件，不请求外链。"""
+    from docx.oxml.ns import qn
+
+    found = defaultdict(list)
+
+    def locate(node, part, location, slide=None):
+        for blip in node.xpath(".//a:blip"):
+            rid = blip.get(qn("r:embed"))
+            if not rid or rid not in part.rels or part.rels[rid].is_external:
+                continue
+            key = str(part.rels[rid].target_part.partname).lstrip("/")
+            found[key].append({"location": location, "slide_number": slide})
+
+    if ext == ".docx":
+        from docx import Document as Word
+
+        word = Word(io.BytesIO(raw))
+        for i, p in enumerate(word.paragraphs, 1):
+            locate(p._p, word.part, f"段落{i}")
+        for i, table in enumerate(word.tables, 1):
+            for j, row in enumerate(table.rows, 1):
+                locate(row._tr, word.part, f"表{i}行{j}")
+    else:
+        from pptx import Presentation
+
+        for i, slide in enumerate(Presentation(io.BytesIO(raw)).slides, 1):
+            for j, shape in enumerate(slide.shapes, 1):
+                locate(shape._element, slide.part, f"幻灯片{i}形状{j}", i)
+    return found
+
+
 def assets(raw: bytes, ext: str):
     """图像按需取用。仅解码容器中的视频流，不打开外部地址。"""
     if ext in IMAGES:
         yield "原图", *picture(raw)
     if ext in {".docx", ".pptx"}:
         guard_zip(raw)
+        anchors = _anchors(raw, ext)
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             for name in z.namelist():
                 if (
                     name.startswith(("word/media/", "ppt/media/"))
                     and Path(name).suffix.lower() in IMAGES
                 ):
-                    yield name, *picture(z.read(name))
-    if ext in {".mp4", ".mov"}:
-        import av
+                    meta, data = picture(z.read(name))
+                    if anchors[name]:
+                        meta.update(
+                            anchors=anchors[name][:40],
+                            slide_number=anchors[name][0]["slide_number"],
+                        )
+                    yield name, meta, data
+    if ext in {".mp4", ".mov", ".avi", ".mkv"}:
+        from .media.video import video_assets
 
-        with av.open(
-            io.BytesIO(raw), format="mov", options={"enable_drefs": "0", "use_absolute_path": "0"}
-        ) as movie:
-            stream = movie.streams.video[0]
-            if stream.width * stream.height > 10_000_000:
-                raise ValueError("视频尺寸超限")
-            stream.codec_context.skip_frame = "NONKEY"
-            for i, frame in enumerate(islice(movie.decode(stream), 8)):
-                buf = io.BytesIO()
-                frame.to_image().save(buf, format="PNG")
-                yield f"关键帧{i + 1} · {float(frame.time or 0):.3f}s", *picture(buf.getvalue())
+        yield from video_assets(raw, ext)
 
 
-@parser(*IMAGES, ".mp4", ".mov", ".docx", ".pptx", ".pdf")
+def word_text(p):
+    """OMML 作为文本线索保留，复杂分式和上下标需回看原文。"""
+    formulas = ["".join(node.itertext()) for node in p._p.xpath(".//m:oMath")]
+    return p.text + "".join(f" [公式原文片段 {f}]" for f in formulas)
+
+
+@parser(*IMAGES, ".mp4", ".mov", ".avi", ".mkv", ".docx", ".pptx", ".pdf")
 def media(raw, doc):
     ext = doc.file_type
     if ext == ".docx":
@@ -211,26 +272,50 @@ def media(raw, doc):
 
         guard_zip(raw)
         word = Word(io.BytesIO(raw))
-        heading = ""
-        for i, p in enumerate(word.paragraphs, 1):
+        from docx.table import Table
+
+        headings = {}
+        i = table_number = 0
+        for p in word.iter_inner_content():
+            if isinstance(p, Table):
+                table_number += 1
+                for j, row in enumerate(p.rows, 1):
+                    cells = [" ".join(word_text(x) for x in c.paragraphs) for c in row.cells]
+                    for loc, text in _chunks(f"表{table_number}行{j}", " | ".join(cells)):
+                        yield Part(
+                            location=loc,
+                            content=text,
+                            metadata={
+                                "headings": list(headings.values()),
+                                "table": table_number,
+                                "row": j,
+                            },
+                        )
+                continue
+            i += 1
             style = p.style.name if p.style else ""
             if style.startswith(("Heading", "标题", "Title")):
-                heading = p.text[:160]
-            for loc, text in _chunks(f"段落{i}", p.text):
+                level = int((re.findall(r"\d+", style) or [0])[0])
+                headings = {k: v for k, v in headings.items() if k < level}
+                headings[level] = p.text[:160]
+            for loc, text in _chunks(f"段落{i}", word_text(p)):
                 yield Part(
-                    location=loc, content=text, metadata={"heading": heading, "style": style}
+                    location=loc,
+                    content=text,
+                    metadata={
+                        "heading": next(reversed(headings.values()), ""),
+                        "headings": list(headings.values()),
+                        "style": style,
+                    },
                 )
-        for i, table in enumerate(word.tables, 1):
-            for j, row in enumerate(table.rows, 1):
-                for loc, text in _chunks(f"表{i}行{j}", " | ".join(c.text for c in row.cells)):
-                    yield Part(location=loc, content=text)
     if ext in {".pdf", ".pptx"}:
         if ext == ".pptx":
             guard_zip(raw)
         pages = set()
         for loc, text in _document(raw, ext):
             n = int(re.search(r"\d+", loc)[0])
-            pages.add(n)
+            if text.strip():
+                pages.add(n)
             for pos, chunk in _chunks(loc, text):
                 yield Part(
                     location=pos,
@@ -241,14 +326,16 @@ def media(raw, doc):
         if ext == ".pdf":
             from pypdf import PdfReader
 
-            if len(pages) < len(PdfReader(io.BytesIO(raw)).pages):
+            doc.metadata["pages"] = len(PdfReader(io.BytesIO(raw)).pages)
+            if len(pages) < doc.metadata["pages"]:
                 doc.parse_status = "partial"
-                doc.metadata["warning"] = "部分页面无可提取文字，未执行 OCR"
+                doc.metadata["warning"] = "部分页面无可提取文字，可在多媒体页面选择页码进行 OCR"
     for i, (name, meta, _) in enumerate(islice(assets(raw, ext), 12)):
         doc.parse_status = "partial"
         doc.metadata.setdefault("assets", []).append({"name": name, **meta})
         yield Part(
             location=name,
+            slide_number=meta.get("slide_number"),
             content=f"仅图像元数据 {meta}，未分析画面。",
             metadata={"asset": i, **meta},
         )
@@ -261,12 +348,32 @@ def parse(doc: Document, raw: bytes) -> Document:
         doc.metadata["reason"] = "仅登记文件，未解析工程配置或解压"
         return doc
     try:
+        sections = {}
         for part in fn(raw, doc):
             if len(doc.content) >= 400:
                 doc.parse_status = "partial"
                 break
+            if (
+                doc.file_type in {".txt", ".md", ".pptx", ".docx", ".pdf"}
+                and "asset" not in part.metadata
+            ):
+                for line in part.content.splitlines():
+                    match = re.match(
+                        r"^\s*#*\s*(实验|步骤|任务|习题|思考题|问题)\s*([一二三四五六七八九十\d]+)",
+                        line,
+                    )
+                    if match:
+                        level = 1 if match[1] == "实验" else 2
+                        sections = {k: v for k, v in sections.items() if k < level}
+                        sections[level] = match[0].strip()
+                if sections:
+                    part.metadata["sections"] = list(sections.values())
+                if re.search(r"公式原文片段|\\(?:frac|sum)|\w+\s*=\s*\S", part.content):
+                    part.metadata["formula_context"] = (
+                        doc.content[-1].content[-180:] if doc.content else ""
+                    )
             doc.content.append(part)
-        if not doc.content:
+        if not doc.content and doc.parse_status == "ok":
             doc.parse_status = "partial"
     except Exception as exc:
         doc.parse_status = "partial" if doc.content else "error"

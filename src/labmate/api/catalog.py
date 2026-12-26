@@ -180,7 +180,7 @@ def deactivate(tasks, row):
     tasks.db.put("files", row["id"], {**row, "removed": True})
 
 
-def library(tasks, cid, job=None, demo=False, rebuild=False):
+def library(tasks, cid, job=None, demo=False, rebuild=False, chunking="structure"):
     course = tasks.course(cid)
     if not demo:
         base = safe_dir(tasks.root, "courses", cid, *(("jobs", job) if job else ()))
@@ -194,6 +194,7 @@ def library(tasks, cid, job=None, demo=False, rebuild=False):
         demo,
         secret=tasks.settings().api_key.get_secret_value(),
         rebuild=rebuild,
+        chunking=chunking,
     )
 
 

@@ -91,6 +91,15 @@ class SessionState(BaseModel):
     demo: bool
     status: Status = Status.INITIALIZED
     plan: list[str] = []
+    agenda: list[dict] = []
+    custom_plan: bool = False
+    executor: str = "native"
+    strategy: str = "offline"
+    context_mode: str = "managed"
+    memories: list[str] = []
+    skill: dict = {}
+    prompt_version: str = "v3"
+    cost: float | None = None
     current_step: int = 0
     available_tools: list[str] = []
     manifest: dict[str, str] = {}
@@ -117,6 +126,7 @@ class SessionState(BaseModel):
     answers: list[str] = []
     stale_ids: list[str] = []
     elapsed: float = 0.0
+    retrieval_details: dict = {}
     retrieval_mode: str = "bm25"
     phase: str = "discover"
     request_count: int = 0

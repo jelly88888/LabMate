@@ -1,0 +1,129 @@
+.lr-controls,
+.lr-controls label,
+.lr-bar,
+.lr-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lr-controls {
+  gap: 12px 20px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.lr-controls label {
+  gap: 7px;
+  color: var(--muted);
+  max-width: 100%;
+}
+.lr-controls input,
+.lr-controls select,
+.lr-bar input {
+  color: var(--ink);
+  accent-color: var(--teal);
+  max-width: 100%;
+}
+.lr-controls select,
+.lr-controls input:not([type="checkbox"]),
+.lr-bar input {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  min-width: 0;
+}
+.lr-controls input:not([type="checkbox"]) {
+  width: 86px;
+}
+.lr-bar input {
+  flex: 1 1 220px;
+}
+.lr-panel {
+  border: 1px solid var(--line);
+  background: var(--float);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin: 14px 0 22px;
+  overflow-wrap: anywhere;
+}
+.lr-panel small {
+  display: block;
+  margin: 5px 0;
+}
+.lr-query,
+.lr-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--rail);
+  border-radius: 8px;
+  padding: 13px 15px;
+  line-height: 1.75;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.lr-panel mark {
+  background: var(--tint);
+  color: var(--teal);
+}
+.lr-panel summary {
+  font-weight: 550;
+  padding: 10px 0;
+}
+.lr-title {
+  margin-top: 28px;
+}
+.lr-source {
+  font-size: 13px;
+  margin: 12px 0;
+}
+.lr-source em {
+  font-style: normal;
+  color: var(--warn);
+}
+.lr-scroll {
+  overflow-x: auto;
+}
+.lr-panel table {
+  min-width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  white-space: nowrap;
+  margin: 12px 0;
+}
+.lr-panel th,
+.lr-panel td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.lr-panel th {
+  background: var(--soft);
+  color: var(--muted);
+}
+.lr-meter {
+  padding: 6px 0;
+  background: linear-gradient(var(--teal), var(--teal)) left bottom no-repeat;
+}
+.lr-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 12px;
+  font-size: 12px;
+}
+.lr-stages p {
+  margin-top: 9px;
+}
+.lr-panel article,
+.lr-panel details {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+@media (max-width: 700px) {
+  .lr-panel {
+    padding: 12px;
+  }
+  .lr-controls {
+    gap: 8px;
+  }
+}

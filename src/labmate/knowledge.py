@@ -1,7 +1,6 @@
 """按课程和任务挂载材料，SQLite 增量缓存，词项 BM25 与可选真实语义向量检索。"""
 
 import hashlib
-import json
 import math
 import re
 import sqlite3
@@ -9,13 +8,17 @@ from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
+from pydantic import SecretStr
+
 from .course import Course, roots
 from .domain import Document, Evidence, digest
 from .materials import KINDS, Catalog, is_link
 from .parsers import EXTRA, IMAGES, assets, parse
+from .rag import prepare, search
+from .rag.store import SQLiteVectorStore, VectorStore, synchronize
 from .registry import ToolError
 
-INDEX_VERSION = "v2.2"
+INDEX_VERSION = "media3-rag1"
 
 
 def protect(doc, secret):
@@ -94,7 +97,7 @@ def bm25(query: str, corpus: dict[str, Counter], *, scores_out=None) -> list[str
     scores = Counter()
     n = len(corpus)
     avg = sum(c.total() for c in corpus.values()) / n or 1
-    for word in set(terms(query)):
+    for word in sorted(set(terms(query))):
         df = sum(word in c for c in corpus.values())
         idf = math.log1p((n - df + 0.5) / (df + 0.5))
         for key, c in corpus.items():
@@ -132,7 +135,18 @@ class Library:
         *,
         secret: str = "",
         rebuild: bool = False,
+        chunking: str = "structure",
     ):
+        if chunking not in {"fixed", "recursive", "structure", "parent_child"}:
+            raise ValueError("未知切分策略")
+        self.root = root
+        self._ocr_secret = SecretStr(secret)
+        self.chunking = chunking
+        self.reranker = None
+        self.rewrite = self.multi = False
+        self.requested_mode = None
+        self.explanation = {}
+        self.versions = {}
         self.course = course
         self.job = job or ""
         self.demo, folders = roots(root, course, job, demo)
@@ -159,7 +173,15 @@ class Library:
             conn.execute(
                 "CREATE TABLE IF NOT EXISTS docs(id TEXT PRIMARY KEY, version TEXT, payload TEXT)"
             )
-            conn.execute("CREATE TABLE IF NOT EXISTS vectors(id TEXT PRIMARY KEY, value TEXT)")
+            # 在线/本地向量共用版本化缓存。原 v2 旧表不再读取。
+            has_ocr = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='ocr'"
+            ).fetchone()
+            scopes = {s: {} for s in ("lecture", "historical_report", "template")}
+            if self.job:
+                scopes["task"] = {}
+            if not self.demo:
+                scopes["personal"] = {}
             for scope, folder in folders.items():
                 catalog = ExtendedCatalog(folder, course.course_id)
                 for info in catalog.files.values():
@@ -205,6 +227,10 @@ class Library:
                                 "INSERT OR REPLACE INTO docs VALUES(?,?,?)",
                                 (docid, version, doc.model_dump_json()),
                             )
+                    if has_ocr:
+                        from .media.ocr import attach_ocr
+
+                        attach_ocr(conn, doc, secret)
                     self.docs[docid] = doc
                     self.by_doc[docid] = []
                     for i, part in enumerate(doc.content):
@@ -220,13 +246,31 @@ class Library:
                             course_id=doc.course_id,
                             experiment_id=context,
                             file_hash=doc.file_hash,
-                            extraction_method="metadata"
+                            extraction_method="ocr"
+                            if part.metadata.get("ocr")
+                            else "metadata"
                             if "asset" in part.metadata
                             else ext.lstrip("."),
                         )
                         self.parts[key] = ev
                         self.by_doc[docid].append(key)
                         self.corpus[key] = Counter(terms(info.file_name + " " + part.content))
+
+                    self.versions[docid] = digest(INDEX_VERSION, doc.file_hash, *self.by_doc[docid])
+                    scopes[scope][docid] = self.versions[docid]
+            for scope, files in scopes.items():
+                if scope == "template" and course.default_template:
+                    # 未挂载的其他模板无删除授权，仅更新本次所选模板。
+                    if not files:
+                        continue
+                identity = digest(
+                    course.course_id, str(self.demo), scope, self.job if scope == "task" else ""
+                )
+                synchronize(
+                    conn, identity, files, prune=scope != "template" or not course.default_template
+                )
+        self.vector_store: VectorStore = SQLiteVectorStore(self.db)
+        prepare(self)
 
     def listing(self):
         return [
@@ -243,7 +287,10 @@ class Library:
         if docid not in self.sources:
             raise ToolError("unknown_document")
         cat, item = self.sources[docid]
-        raw = cat._read(item)
+        try:
+            raw = cat._read(item)
+        except (ValueError, OSError):
+            raise ToolError("material_changed") from None
         doc = self.docs[docid]
         if hashlib.sha256(raw).hexdigest() != doc.file_hash:
             raise ToolError("material_changed")
@@ -252,56 +299,6 @@ class Library:
                 return name, meta, data
         raise ToolError("unknown_asset")
 
-    def _semantic(self, query, keys):
-        provider = self.embedder
-        with closing(sqlite3.connect(self.db)) as conn, conn:
-            vectors = {}
-            missing = []
-            for key in keys:
-                row = conn.execute(
-                    "SELECT value FROM vectors WHERE id=?", (provider.embedding_id + key,)
-                ).fetchone()
-                if row:
-                    vectors[key] = json.loads(row[0])
-                else:
-                    missing.append(key)
-            for i in range(0, len(missing), 24):
-                batch = missing[i : i + 24]
-                got = provider.embed([self.parts[k].content for k in batch])
-                for key, vector in zip(batch, got, strict=True):
-                    vectors[key] = vector
-                    conn.execute(
-                        "INSERT OR REPLACE INTO vectors VALUES(?,?)",
-                        (provider.embedding_id + key, json.dumps(vector)),
-                    )
-            q = provider.embed([query])[0]
-            self.vector_scores = {key: cosine(q, vectors[key]) for key in keys}
-            return sorted(keys, key=self.vector_scores.get, reverse=True)
-
-    def search(self, query: str, k: int = 5, source: str | None = None, *, mode="hybrid"):
-        subset = {
-            key: v
-            for key, v in self.corpus.items()
-            if not source or self.parts[key].source_type == source
-        }
-        self.scores = {}
-        ranking = bm25(query, subset, scores_out=self.scores)
-        self.mode = "bm25"
-        if self.embedder and subset and mode != "bm25":
-            try:
-                semantic = self._semantic(query, list(subset))
-                if mode == "embedding":
-                    ranking = semantic
-                    self.scores = self.vector_scores
-                    self.mode = "embedding"
-                else:
-                    self.scores = Counter()
-                    for listing in (ranking, semantic):
-                        for rank, key in enumerate(listing, 1):
-                            self.scores[key] += 1 / (60 + rank)
-                    ranking = rrf(ranking, semantic)
-                    self.mode = "hybrid_rrf"
-            except Exception as exc:
-                self.warning = "embedding_unavailable:" + type(exc).__name__
-                self.embedder = None
-        return [self.parts[key] for key in ranking[:k]]
+    def search(self, query: str, k: int = 5, source: str | None = None, *, mode=None):
+        chosen = mode or self.requested_mode or ("hybrid" if self.embedder else "bm25")
+        return search(self, query, k, source, chosen)
