@@ -1,0 +1,108 @@
+.benchConfig,
+.benchScores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 14px 20px;
+}
+.benchConfig {
+  background: var(--soft);
+  padding: 20px;
+  border-radius: 16px;
+}
+.benchConfig label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+.benchConfig :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  background: white;
+}
+.benchNote {
+  font-size: 13px;
+  color: var(--deep);
+  margin: 16px 0 28px;
+}
+.benchTools,
+.benchMark {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.benchMark input,
+.benchTools select {
+  flex: 1;
+  max-width: 100%;
+}
+.benchScores {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  margin: 20px 0;
+}
+.benchScores strong {
+  display: block;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.benchMore {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.benchMore summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.benchBars button {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  grid-template-columns: minmax(100px, 170px) 1fr 70px;
+  text-align: left;
+  gap: 16px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.benchBars button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--deep);
+  font-weight: 600;
+}
+.benchBars i {
+  background: var(--line);
+  height: 9px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.benchBars b {
+  height: 100%;
+  background: var(--deep);
+  display: block;
+  border-radius: 6px;
+}
+.benchReview {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.benchReview small {
+  display: block;
+  white-space: pre-wrap;
+  margin: 8px 0;
+}
+.benchReview select {
+  margin: 0 16px 0 6px;
+}
+@media (max-width: 650px) {
+  .benchBars button {
+    grid-template-columns: 100px 1fr 58px;
+    gap: 6px;
+  }
+  .benchConfig {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+    gap: 10px;
+  }
+}

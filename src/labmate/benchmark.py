@@ -178,3 +178,10 @@ def benchmark(root: Path, *, output_dir: Path | None = None):
     destination.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
     print(json.dumps(summary, ensure_ascii=False))
     return int(summary["passed"] != len(all_rows))
+
+
+def benchmark_v3(config, *, axis=None, **kwargs):
+    """工作台和 CLI 共用独立的 V3 评分入口。保留原有 benchmark 的文件格式。"""
+    from .bench import compare
+
+    return compare(config, axis, **kwargs)

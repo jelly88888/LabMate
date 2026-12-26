@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import __version__
 from ..course import courses
+from .bench import mount_bench
 from .catalog import mount_catalog
 from .evaluations import mount_evaluations
 from .events import mount_events
@@ -140,6 +141,7 @@ def create_app(root: Path | None = None):
 
         return discover()
 
+    mount_bench(app, tasks)
     mount_memory(app, tasks)
     mount_rag(app, tasks)
     mount_word(app, tasks)

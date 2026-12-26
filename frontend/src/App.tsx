@@ -4,6 +4,8 @@ import { Media } from "./Media";
 import { Memory } from "./Memory";
 import { Word } from "./Word";
 import { Brain, Images, TextSearch } from "lucide-react";
+import { Bench } from "./Bench";
+import { Gauge } from "lucide-react";
 import { Evaluations } from "./Evaluations";
 import { HistoryPage } from "./Review";
 import { Workspace } from "./Workspace";
@@ -63,6 +65,7 @@ const links = [
   ["/memory", "个人记忆", Brain],
   ["/history", "历史任务", History],
   ["/evaluations", "评测中心", ChartNoAxesCombined],
+  ["/bench", "LabMate-Bench", Gauge],
   ["/settings", "设置", Settings2],
 ] as const;
 const shortcuts = [
@@ -337,7 +340,7 @@ export default function App() {
           <img src="/logo.svg" alt="" />
           <div>
             <strong>LabMate</strong>
-            <small>Personal Laboratory Agent</small>
+            <small>Personal Academic Agent</small>
           </div>
         </div>
         <button className="new" title="新建任务" onClick={create}>
@@ -386,7 +389,7 @@ export default function App() {
         <div className="local">
           <span className="live" />
           <span>本地工作空间</span>
-          <small>v0.2.1</small>
+          <small>v0.3.5</small>
         </div>
       </aside>
       <main>
@@ -467,6 +470,7 @@ export default function App() {
               element={<Media courses={courses.data || []} />}
             />
             <Route path="/memory" element={<Memory />} />
+            <Route path="/bench" element={<Bench />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/evaluations" element={<Evaluations />} />
             <Route
