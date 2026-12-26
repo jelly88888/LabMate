@@ -1,4 +1,9 @@
 import { useMode, Settings } from "./Settings";
+import { Rag } from "./Rag";
+import { Media } from "./Media";
+import { Memory } from "./Memory";
+import { Word } from "./Word";
+import { Brain, Images, TextSearch } from "lucide-react";
 import { Evaluations } from "./Evaluations";
 import { HistoryPage } from "./Review";
 import { Workspace } from "./Workspace";
@@ -53,6 +58,9 @@ const links = [
   ["/courses", "我的课程", BookOpen],
   ["/knowledge", "知识库", LibraryBig],
   ["/materials", "实验材料", FolderOpen],
+  ["/rag", "检索实验室", TextSearch],
+  ["/media", "多模态分析", Images],
+  ["/memory", "个人记忆", Brain],
   ["/history", "历史任务", History],
   ["/evaluations", "评测中心", ChartNoAxesCombined],
   ["/settings", "设置", Settings2],
@@ -301,6 +309,9 @@ function Welcome({ courses, tasks }: { courses: Course[]; tasks: Task[] }) {
   );
 }
 
+function WordRoute() {
+  return <Word uid={useParams().uid || ""} />;
+}
 function TaskRoute({ courses }: { courses: Course[] }) {
   const { uid = "" } = useParams();
   return <Workspace key={uid} uid={uid} courses={courses} />;
@@ -449,6 +460,13 @@ export default function App() {
                 />
               }
             />
+            <Route path="/task/:uid/word" element={<WordRoute />} />
+            <Route path="/rag" element={<Rag courses={courses.data || []} />} />
+            <Route
+              path="/media"
+              element={<Media courses={courses.data || []} />}
+            />
+            <Route path="/memory" element={<Memory />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/evaluations" element={<Evaluations />} />
             <Route

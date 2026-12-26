@@ -275,6 +275,41 @@ def detect(s: SessionState, course: Course, additional=()):
                     toggle_ids + [ev.evidence_id],
                     "请确认下载的固件版本、引脚接线及实际观察时长。",
                 )
+    # 只对明确起点的简单链和明确标注单位的中断周期作确定性比较。
+    for guide in instructions:
+        chain = re.search(
+            r"从\s*([A-Za-z])\s*(?:深度优先|DFS).*?链图\s*([A-Za-z](?:\s*-\s*[A-Za-z])+)",
+            guide.content,
+        )
+        period = first(r"(\d+(?:\.\d+)?)\s*ms\s*中断", guide.content)
+        for record in actual:
+            refs = [guide.evidence_id, record.evidence_id]
+            observed_period = first(
+                r"中断周期\s*(?:为|=|是)?\s*(\d+(?:\.\d+)?)\s*ms", record.content
+            )
+            if period and observed_period and period != observed_period:
+                flag(
+                    "period",
+                    f"要求中断周期 {period:g} ms，记录为 {observed_period:g} ms。",
+                    refs,
+                    "请核对时钟、预分频与测量位置。",
+                )
+            output = re.search(r"输出\s*[:：]?\s*([A-Za-z](?:\s+[A-Za-z])+)", record.content)
+            if chain and output:
+                nodes = re.split(r"\s*-\s*", chain[2])
+                if nodes[-1] == chain[1]:
+                    nodes.reverse()
+                if (
+                    nodes[0] == chain[1]
+                    and len(nodes) == len(set(nodes))
+                    and nodes != output[1].split()
+                ):
+                    flag(
+                        "dfs_order",
+                        "从端点出发应依次访问 " + " ".join(nodes) + "，与记录不符。",
+                        refs,
+                        "请核对链图、遍历起点及运行输出。",
+                    )
     required_c = any(
         re.search(
             r"(?:使用|用|要求|必须为)\s*(?:纯\s*)?C(?!\+)(?:\s*语言|\s|编写|实现|$)",
@@ -371,7 +406,10 @@ def coverage(s):
             if (c.kind == "fft" and re.search(r"FFT|频|采样|显示|程序|代码", r.description, re.I))
             or (c.kind == "led" and "experiment_result" in r.required_evidence)
             or (c.kind == "language" and "source_code" in r.required_evidence)
-            or (c.kind == "model" and set(c.evidence_ids) & set(links + [r.source_reference]))
+            or (
+                c.kind in {"period", "dfs_order", "model"}
+                and set(c.evidence_ids) & set(links + [r.source_reference])
+            )
         ]
         if related:
             r.status = "存在矛盾"

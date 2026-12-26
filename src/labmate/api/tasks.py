@@ -9,11 +9,14 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from ..course import courses, safe_dir
+from ..executors import execute
 from ..journal import directory, restore, snapshot_lock
 from ..knowledge import Library
 from ..models import Status
 from ..providers.multimodal import MultiProvider
+from ..rag import configure_local
 from ..session import Session
+from .memory import capture, recall
 from .options import consume, settings
 from .store import Store, checked, read_json
 
@@ -105,6 +108,7 @@ class Tasks:
                     self.course(row["course_id"]),
                     row["job"],
                     row["demo"],
+                    chunking=body.chunking,
                     secret=cfg.api_key.get_secret_value(),
                 )
                 consume(self, cfg, body.authorization, approved, uid, body)
@@ -115,17 +119,20 @@ class Tasks:
             if body.answer:
                 body = body.model_copy(update={"answer": clean_input(body.answer, cfg)})
                 row["messages"].append({"role": "user", "text": body.answer})
+            memories = recall(self, uid, body)
             row.update(
+                executor=body.executor,
+                strategy="react" if body.online and body.strategy == "offline" else body.strategy,
                 status="running",
                 error=None,
                 active_model=cfg.model if body.online else "offline-rules-v2",
             )
             self.save(row)
             stop = self.active[uid] = threading.Event()
-            self.pool.submit(self.worker, row, body, stop, cfg, approved)
+            self.pool.submit(self.worker, row, body, stop, cfg, approved, memories)
             return {"id": uid, "status": "running"}
 
-    def worker(self, row, body, stop, cfg, approved):
+    def worker(self, row, body, stop, cfg, approved, memories):
         uid = row["id"]
         try:
             from time import perf_counter
@@ -136,18 +143,30 @@ class Tasks:
                 self.course(row["course_id"]),
                 row["job"],
                 row["demo"],
+                chunking=body.chunking,
                 secret=cfg.api_key.get_secret_value(),
             )
+            if not body.embeddings:
+                configure_local(lib, body.local_retrieval, root=self.root)
             old = (
                 restore(self.root, uid)
                 if (directory(self.root, uid) / "state.json").exists()
                 else None
+            )
+            from ..skills import select_skill
+
+            selected = select_skill(
+                row["course_id"], row["request"] + " " + body.answer, body.skill
             )
             rt = Session(
                 self.root,
                 lib,
                 row["request"],
                 settings=cfg,
+                executor=body.executor,
+                strategy=row["strategy"],
+                memories=memories,
+                skill=selected,
                 previous=old,
                 answer=body.answer,
                 task_id=uid,
@@ -172,8 +191,9 @@ class Tasks:
                 started,
                 action=f"扫描 {len(lib.docs)} 份材料，解析 {lib.changed} 份，复用 {lib.cache_hits} 份",
             )
-            while s.status == Status.RUNNING and not stop.is_set():
-                rt.step()
+            execute(rt, stop)
+            if body.memory:
+                capture(self, row, s, body.answer)
             if stop.is_set() and s.status == Status.RUNNING:
                 rt.store.event(
                     s, "cancel", perf_counter(), status="cancelled", action="已停止，保留最近进度"

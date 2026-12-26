@@ -14,6 +14,7 @@ from .context import compact, initial, size
 from .domain import SessionState
 from .journal import Journal
 from .models import Status
+from .planning import plan_tool, refresh
 from .providers.rules import Rules
 from .registry import arguments
 from .revisions import revise
@@ -34,6 +35,12 @@ class Session(Runtime):
         vision=False,
         embeddings=False,
         task_id=None,
+        executor="native",
+        strategy="offline",
+        prompt_version="v3",
+        memories=None,
+        context_mode="managed",
+        skill=None,
     ):
         started = perf_counter()
         self.settings = settings or Settings()
@@ -49,8 +56,25 @@ class Session(Runtime):
             raise ValueError("恢复范围不匹配")
         if not request.strip() or not library.job:
             raise ValueError("请提供实验和目标")
+        if (
+            executor not in {"native", "langgraph"}
+            or strategy not in {"offline", "plan", "react"}
+            or prompt_version not in {"v1", "v2", "v3"}
+        ):
+            raise ValueError("配置无效")
+        s.executor, s.strategy, s.prompt_version, s.context_mode = (
+            executor,
+            strategy,
+            prompt_version,
+            context_mode,
+        )
+        s.memories = list(memories or [])
+        s.skill = skill or {}
+        s.custom_plan = False
         self.state = s
         self.registry = registry()
+        if strategy == "plan":
+            self.registry.register(plan_tool())
         self.provider = provider or Rules(s, library)
         self.ctx = Workspace(s, library, provider if vision else None)
         self.store = Journal(
@@ -85,7 +109,10 @@ class Session(Runtime):
             self.store.event(s, "init", started)
             s.plan = ["定位本实验的要求与材料", "查找相应依据", "核对冲突和缺项", "生成并核验草稿"]
         if not s.messages:
-            s.messages = initial(course, self.store.clean(s.user_request))
+            s.messages = initial(course, self.store.clean(s.user_request), prompt_version)
+        else:
+            s.messages[0] = initial(course, "", prompt_version)[0]
+        self.plan()
         s.ocr_ids = ocr_ids
         s.manifest = manifest
         s.status = Status.PLANNING
@@ -158,6 +185,9 @@ class Session(Runtime):
         s.messages = []
         s.plan = ["重新核对新增或更改的材料", "复查已有结论与引用"]
 
+    def plan(self):
+        refresh(self.state)
+
     def model_messages(self):
         view = compact(self.state, self.settings.context_chars, self.settings.context_tokens)
         self.store.event(self.state, "context", perf_counter(), context_chars=size(view))
@@ -190,6 +220,7 @@ class Session(Runtime):
         s = self.state
         return (
             s.phase,
+            str(s.agenda) if s.custom_plan else "",
             len(s.evidence),
             len(s.task_requirements),
             len(s.conflicts),
@@ -201,6 +232,7 @@ class Session(Runtime):
         )
 
     def step(self):
+        self.plan()
         self._before = self.progress()
         return super().step()
 
@@ -235,4 +267,9 @@ class Session(Runtime):
         retries = getattr(self.provider, "retries", 0)
         s.retries += retries - self._retry_index
         self._retry_index = retries
+        if requests and all(q.get("cost") is not None for q in requests):
+            s.cost = sum(q["cost"] for q in requests)
+        if requests:
+            s.context_info["cache_tokens"] = (requests[-1].get("usage") or {}).get("cached_tokens")
+        self.plan()
         return super()._finish_step(started)

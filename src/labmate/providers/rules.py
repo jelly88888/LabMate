@@ -28,10 +28,26 @@ class Rules:
 
         if s.phase == "discover":
             return one("list_materials")
-        if not s.searched:
+        # 对照组改变决策粒度与检索时机，保持工具权限与核查条件一致。
+        if (
+            s.strategy == "plan"
+            and not s.custom_plan
+            and any(t["function"]["name"] == "revise_plan" for t in tools)
+        ):
+            return one(
+                "revise_plan",
+                goals=[
+                    {k: r[k] for k in ("goal", "dependencies", "materials", "tools", "condition")}
+                    | {"done": r["status"] == "已完成"}
+                    for r in s.agenda
+                ],
+            )
+        if not s.searched and s.strategy != "plan":
             return one(
                 "search_knowledge",
-                query=(s.user_request + " " + self.library.course.analysis)[:500],
+                query=(
+                    s.user_request + " " + " ".join(s.memories) + " " + self.library.course.analysis
+                )[:500],
                 top_k=5,
             )
         reads = []
@@ -44,10 +60,16 @@ class Rules:
                 if f"{doc.document_id}:{i}" not in s.reviewed:
                     name = "inspect_code" if doc.source_type == "source_code" else "read_evidence"
                     reads.append(self.call(name, document_id=doc.document_id, offset=i, limit=10))
-                    if len(reads) == 12:
+                    if len(reads) == (1 if s.strategy == "react" else 12):
                         return Reply(calls=reads)
         if reads:
             return Reply(calls=reads)
+        if not s.searched:
+            return one(
+                "search_knowledge",
+                query=(s.user_request + " " + " ".join(s.memories))[:500],
+                top_k=5,
+            )
         if not s.task_requirements or s.phase == "listed":
             return one("check_requirements")
         if s.phase != "conflicts":

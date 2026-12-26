@@ -1,0 +1,40 @@
+.memoryRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding: 24px 0;
+  overflow-wrap: anywhere;
+}
+.memoryRow > svg {
+  color: var(--deep);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.memoryRow p,
+.memoryRow h3 {
+  margin: 6px 0;
+}
+.memoryRow .actions {
+  flex-wrap: wrap;
+}
+.audit {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 42vh;
+  overflow: auto;
+  background: var(--soft);
+  padding: 12px;
+  font-size: 12px;
+}
+.dialog details {
+  margin: 12px 0;
+}
+.dialog summary {
+  cursor: pointer;
+}
+@media (max-width: 820px) {
+  .memoryRow {
+    flex-wrap: wrap;
+  }
+}

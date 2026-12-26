@@ -4,8 +4,8 @@ import json
 from importlib.resources import files
 
 
-def initial(course, request):
-    template = files("labmate").joinpath("prompts/agent.v2.md").read_text("utf8")
+def initial(course, request, version="v3"):
+    template = files("labmate").joinpath(f"prompts/agent.{version}.md").read_text("utf8")
     return [
         {"role": "system", "content": template + "\n课程配置 " + course.model_dump_json()},
         {"role": "user", "content": request},
@@ -23,6 +23,19 @@ def token_bound(messages):
 
 def compact(s, budget, tokens=None):
     system, goal = s.messages[:2]
+    rule = {
+        "react": "根据最近工具观察选择下一步，仅返回动作。",
+        "plan": "先用 revise_plan 创建子目标，再执行就绪动作。遇到冲突、无进展、错误时修订依赖与目标。",
+        "offline": "",
+    }[s.strategy]
+    system = {
+        **system,
+        "content": system["content"] + "\n" + rule + "\n" + str(s.skill.get("instructions", "")),
+    }
+    if s.context_mode == "full":
+        budget, tokens = 10000000, None
+    if s.context_mode == "truncated":
+        budget = min(6000, budget)
     summary = {
         "phase": s.phase,
         "revision": s.revision,
@@ -52,7 +65,9 @@ def compact(s, budget, tokens=None):
         "pending": [r.description for r in s.task_requirements if r.status != "已完成"],
         "locked": [[k, s.evidence[k].content] for k in sorted(protected) if k in s.evidence],
         "questions": s.missing_information,
+        "memory": s.memories,
         "plan": s.plan,
+        "agenda": s.agenda if s.strategy == "plan" else [],
         "read": [[k, e.document_id, e.location] for k, e in reversed(list(s.evidence.items()))],
         "history": list(reversed(s.answers[:-1])),
         "tools": list(dict.fromkeys(h.name for h in s.tool_history[-20:])),
@@ -77,10 +92,15 @@ def compact(s, budget, tokens=None):
         elif groups and msg["role"] == "tool":
             groups[-1].append(msg)
     kept = []
+    seen = set()
     for group in reversed(groups):
         ids = [t["id"] for t in group[0].get("tool_calls", [])]
         if ids != [m["tool_call_id"] for m in group[1:]]:
             continue
+        signature = tuple(m["content"] for m in group[1:])
+        if signature and signature in seen:
+            continue
+        seen.add(signature)
         if fits(base() + group + kept):
             kept = group + kept
             continue

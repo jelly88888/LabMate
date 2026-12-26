@@ -18,6 +18,7 @@ from ..config import Settings
 from ..journal import directory
 from ..providers.diagnostics import diagnose
 from .catalog import Search, library
+from .memory import recall
 from .schemas import Payload, Start
 from .store import checked, ordinary
 
@@ -109,6 +110,7 @@ def fingerprint(tasks, cfg, lib, uid, body):
                 cfg.api_key.get_secret_value(),
                 uid,
                 history,
+                recall(tasks, uid, body),
                 scope,
                 body.model_dump(exclude={"authorization"}) if body else None,
             )
@@ -134,6 +136,7 @@ def issue(tasks, cfg, lib=None, uid="", body=None):
         tasks.permits[token] = (now + 180, fingerprint(tasks, cfg, lib, uid, body))
     return {
         "authorization": token,
+        "memories": recall(tasks, uid, body),
         "settings": public(cfg),
         "files": [{"path": d.file_path, "type": d.source_type} for d in lib.docs.values()]
         if lib
@@ -236,7 +239,7 @@ def mount_options(app, tasks):
     @app.post("/api/tasks/{uid}/authorization")
     def authorize(uid: str, body: Start):
         row = tasks.db.get("tasks", checked(uid))
-        lib = library(tasks, row["course_id"], row["job"], row["demo"])
+        lib = library(tasks, row["course_id"], row["job"], row["demo"], chunking=body.chunking)
         return issue(tasks, tasks.settings(), lib, uid, body)
 
     @app.post("/api/knowledge/authorization")

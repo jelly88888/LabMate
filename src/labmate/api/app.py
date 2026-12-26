@@ -14,11 +14,15 @@ from ..course import courses
 from .catalog import mount_catalog
 from .evaluations import mount_evaluations
 from .events import mount_events
+from .media import mount_media
+from .memory import mount_memory
 from .options import mount_options
+from .rag import mount_rag
 from .reports import mount_reports
 from .schemas import Archive, NewTask, Start
 from .store import checked
 from .tasks import Tasks
+from .word import mount_word
 
 
 def create_app(root: Path | None = None):
@@ -130,6 +134,16 @@ def create_app(root: Path | None = None):
     def cancel(uid: str):
         return tasks.cancel(uid)
 
+    @app.get("/api/skills")
+    def skills():
+        from ..skills import discover
+
+        return discover()
+
+    mount_memory(app, tasks)
+    mount_rag(app, tasks)
+    mount_word(app, tasks)
+    mount_media(app, tasks)
     mount_options(app, tasks)
     mount_evaluations(app, tasks)
     mount_reports(app, tasks)
@@ -144,6 +158,7 @@ def create_app(root: Path | None = None):
             return FileResponse(build / "logo.svg")
 
         @app.get("/", include_in_schema=False)
+        @app.get("/task/{uid}/word", include_in_schema=False)
         @app.get("/task/{uid}", include_in_schema=False)
         @app.get("/{page}", include_in_schema=False)
         def spa(uid: str = "", page: str = ""):
@@ -157,6 +172,10 @@ def create_app(root: Path | None = None):
                 "history",
                 "settings",
                 "evaluations",
+                "memory",
+                "bench",
+                "rag",
+                "media",
             }:
                 raise HTTPException(404, "页面不存在")
             return FileResponse(build / "index.html")

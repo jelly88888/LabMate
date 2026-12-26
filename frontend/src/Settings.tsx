@@ -29,6 +29,7 @@ type Config = {
   storage: string;
 };
 type Permission = {
+  memories?: string[];
   files: { path: string; type: string }[];
   settings: Config;
   authorization: string;
@@ -58,6 +59,9 @@ export function useConsent() {
         {pending.ask.settings.base_url} · {pending.ask.settings.model}
       </p>
       <p>{pending.message}</p>
+      {pending.ask.memories?.map((m, i) => (
+        <p key={i}>授权记忆 · {m}</p>
+      ))}
       {pending.ask.files.length > 0 && (
         <details open>
           <summary>授权范围内共 {pending.ask.files.length} 份材料</summary>
@@ -91,6 +95,16 @@ export function useMode() {
   const { data: cfg } = useData<Config>("settings"),
     [mode, setMode] = useState("local"),
     { allow, dialog } = useConsent();
+  const [options, setOptions] = useState({
+    executor: "native",
+    strategy: "offline",
+    local_retrieval: "bm25",
+    chunking: "structure",
+    memory: false,
+    skill: "auto",
+  });
+  const [visible, toggle] = useState(false);
+  const skills = useData<{ name: string }[]>("skills", visible);
   async function execute(
     id: string,
     answer = "",
@@ -101,7 +115,7 @@ export function useMode() {
       online = mode !== "local" && !demo,
       vision = online && mode.includes("vision"),
       embeddings = online && mode.includes("vector");
-    const body = { online, vision, embeddings, answer };
+    const body = { ...options, online, vision, embeddings, answer };
     const authorization = online
       ? await allow(
           action,
@@ -151,6 +165,81 @@ export function useMode() {
           )}
         </select>
       </label>
+      <button type="button" className="mode" onClick={() => toggle(true)}>
+        {options.executor === "native" ? "Native" : "LangGraph"} · 策略
+      </button>
+      {visible && (
+        <Modal title="执行选项" close={() => toggle(false)}>
+          <div className="form">
+            {(
+              [
+                ["executor", "执行器", ["native", "langgraph"]],
+                ["strategy", "决策策略", ["offline", "react", "plan"]],
+                [
+                  "local_retrieval",
+                  "本地检索",
+                  ["bm25", "dense", "hybrid", "rerank"],
+                ],
+                [
+                  "chunking",
+                  "切分方法",
+                  ["structure", "fixed", "recursive", "parent_child"],
+                ],
+                [
+                  "skill",
+                  "课程技能",
+                  ["auto", ...(skills.data || []).map((s) => s.name)],
+                ],
+              ] as const
+            ).map(([field, label, choices]) => (
+              <label key={field}>
+                {label}
+                <select
+                  value={options[field]}
+                  onChange={(e) =>
+                    setOptions({ ...options, [field]: e.target.value })
+                  }
+                >
+                  {choices.map((c) => (
+                    <option key={c} value={c}>
+                      {(
+                        {
+                          offline: "默认 · 离线规则 / 在线 ReAct",
+                          plan: "Plan-and-Execute",
+                          react: "ReAct",
+                          native: "Native",
+                          langgraph: "LangGraph",
+                          auto: "自动匹配",
+                          structure: "按结构",
+                          fixed: "定长",
+                          recursive: "递归",
+                          parent_child: "父子块",
+                        } as Record<string, string>
+                      )[c] || c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <label>
+              <input
+                type="checkbox"
+                checked={options.memory}
+                onChange={(e) =>
+                  setOptions({ ...options, memory: e.target.checked })
+                }
+              />{" "}
+              召回已确认记忆，保存本轮候选
+            </label>
+          </div>
+          <p>
+            离线模式下由规则模拟策略。教学示例强制离线，隔离个人记忆。在线向量优先于本地检索。
+          </p>
+          <button className="primary" onClick={() => toggle(false)}>
+            应用选项
+          </button>
+        </Modal>
+      )}
       {dialog}
     </>
   );
