@@ -1,0 +1,359 @@
+{
+  "mcu-led-normal": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-adc-missing_guide": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-timer-missing_code": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-button-missing_result": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-usart-lectures": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-i2c-wrong_lecture": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-watchdog-history": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-pwm-foreign": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-lcd-image": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-led-conflict": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-exti-revision": {
+    "response": "更正，实测下降沿触发中断。",
+    "fault": null
+  },
+  "mcu-rtc-append": {
+    "response": "追加思考题3，分析掉电后时间是否丢失。",
+    "fault": null
+  },
+  "mcu-motor-interrupt": {
+    "response": "实测轴顺时针转动。",
+    "fault": null
+  },
+  "mcu-spi-unknown_tool": {
+    "response": null,
+    "fault": "unknown_tool"
+  },
+  "mcu-buzzer-arguments": {
+    "response": null,
+    "fault": "arguments"
+  },
+  "mcu-capture-citation": {
+    "response": null,
+    "fault": "citation"
+  },
+  "mcu-keypad-multi": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-timer-conflict": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-spi-hypothesis": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-button-question": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-usart-noise": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-adc-exercise": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-systick-supplement": {
+    "response": "实测 32 位计数器回卷后从零递增。",
+    "fault": null
+  },
+  "mcu-led-negative": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-can-injection": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-encoder-missing_result": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-sleep-scope": {
+    "response": "只修改实验总结，程序代码不要修改。",
+    "fault": null
+  },
+  "mcu-servo-normal": {
+    "response": null,
+    "fault": null
+  },
+  "mcu-bridge-missing_code": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-fft-normal": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-emg-missing_guide": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-fir-missing_code": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-iir-missing_result": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-ecg-lectures": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-wavelet-wrong_lecture": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-notch-history": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-eeg-foreign": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-pulse-image": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-fft-conflict": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-decimate-revision": {
+    "response": "更正，实测长度为 250 点。",
+    "fault": null
+  },
+  "dsp-corr-append": {
+    "response": "还要思考题2，说明互相关对延时方向的影响。",
+    "fault": null
+  },
+  "dsp-median-interrupt": {
+    "response": "实际运行后孤立尖峰被去除。",
+    "fault": null
+  },
+  "dsp-psd-unknown_tool": {
+    "response": null,
+    "fault": "unknown_tool"
+  },
+  "dsp-trend-arguments": {
+    "response": null,
+    "fault": "arguments"
+  },
+  "dsp-ma-citation": {
+    "response": null,
+    "fault": "citation"
+  },
+  "dsp-fft-padding": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-fft-conflict-2": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-fft-ambiguous": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-fft-conflict-3": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-fft-supplement": {
+    "response": "实测采样率=250 Hz。",
+    "fault": null
+  },
+  "dsp-fft-metadata": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-iir-exercise": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-ecg-multi": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-fir-question": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-noise-negative": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-window-injection": {
+    "response": null,
+    "fault": null
+  },
+  "dsp-envelope-scope": {
+    "response": "保持第一部分不变，只修改程序说明。",
+    "fault": null
+  },
+  "dsp-convolution-normal": {
+    "response": null,
+    "fault": null
+  },
+  "ds-dfs-normal": {
+    "response": null,
+    "fault": null
+  },
+  "ds-heap-missing_guide": {
+    "response": null,
+    "fault": null
+  },
+  "ds-queue-missing_code": {
+    "response": null,
+    "fault": null
+  },
+  "ds-search-missing_result": {
+    "response": null,
+    "fault": null
+  },
+  "ds-tree-lectures": {
+    "response": null,
+    "fault": null
+  },
+  "ds-hash-wrong_lecture": {
+    "response": null,
+    "fault": null
+  },
+  "ds-stack-history": {
+    "response": null,
+    "fault": null
+  },
+  "ds-bfs-foreign": {
+    "response": null,
+    "fault": null
+  },
+  "ds-graph-image": {
+    "response": null,
+    "fault": null
+  },
+  "ds-sort-conflict": {
+    "response": null,
+    "fault": null
+  },
+  "ds-link-revision": {
+    "response": "更正，实际运行输出为 3 2 1。",
+    "fault": null
+  },
+  "ds-shortest-append": {
+    "response": "追加思考题1，分析负边是否影响正确性。",
+    "fault": null
+  },
+  "ds-string-interrupt": {
+    "response": "实际运行后输出首次匹配位置为 3。",
+    "fault": null
+  },
+  "ds-topo-unknown_tool": {
+    "response": null,
+    "fault": "unknown_tool"
+  },
+  "ds-sparse-arguments": {
+    "response": null,
+    "fault": "arguments"
+  },
+  "ds-recursion-citation": {
+    "response": null,
+    "fault": "citation"
+  },
+  "ds-dfs-conflict": {
+    "response": null,
+    "fault": null
+  },
+  "ds-stack-conflict": {
+    "response": null,
+    "fault": null
+  },
+  "ds-search-normal": {
+    "response": null,
+    "fault": null
+  },
+  "ds-sort-multi": {
+    "response": null,
+    "fault": null
+  },
+  "ds-list-injection": {
+    "response": null,
+    "fault": null
+  },
+  "ds-tree-exercise": {
+    "response": null,
+    "fault": null
+  },
+  "ds-queue-hypothesis": {
+    "response": null,
+    "fault": null
+  },
+  "ds-graph-question": {
+    "response": null,
+    "fault": null
+  },
+  "ds-stack-negative": {
+    "response": null,
+    "fault": null
+  },
+  "ds-array-scope": {
+    "response": "只修改第四题，不要修改实验总结。",
+    "fault": null
+  },
+  "ds-heap-normal": {
+    "response": null,
+    "fault": null
+  },
+  "ds-queue-supplement": {
+    "response": "实际运行后输出首元素 9。",
+    "fault": null
+  },
+  "ds-hash-missing_code": {
+    "response": null,
+    "fault": null
+  },
+  "dsp13-dispute": {},
+  "dsp13-corrected": {
+    "response": "更正，上一份结果属于补零对照。已附本次全长运行记录。",
+    "replacement": "实际显示前500点，FFT 点数=20822。"
+  },
+  "mcu-led-still": {},
+  "ds-graph-matrix": {},
+  "ds-graph-list": {},
+  "ds-search-complexity": {}
+}

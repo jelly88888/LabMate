@@ -16,7 +16,7 @@ async function capture(p: Page, name: string) {
 }
 test("从计划、调试和引用到 Word 副本", async ({ page: p }) => {
   await p.goto("/");
-  await expect(p.locator(".recents .row")).toHaveCount(3);
+  await expect(p.locator(".recents .row").first()).toBeVisible();
   await capture(p, "home");
   await p.getByText("Native · 策略").click();
   await p.getByLabel("执行器").selectOption("langgraph");

@@ -26,6 +26,8 @@ jobs:
       - run: uv run --frozen python evals/run.py
       - run: uv run --frozen python evals/v2/run.py
       - run: uv run --frozen python evals/bench/run.py --limit 3
+      - run: uv run --frozen python -m labmate.training check
+      - run: uv run --frozen python -m labmate.training group
       - run: uv build --wheel
       - run: uv run --frozen python scripts/verify_provider.py
 

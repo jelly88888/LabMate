@@ -84,7 +84,7 @@ def samples(cfg):
     return result[: cfg.limit]
 
 
-def fixture(root, c):
+def fixture(root, c, *, namespace=""):
     if c["course"] not in ("mcu", "ds", "dsp"):
         raise ValueError("课程未登记")
     base = root / "examples" / "v2" / c["course"]
@@ -136,7 +136,7 @@ def fixture(root, c):
             doc.add_heading(title, 1)
             doc.add_paragraph("{{" + title + "}}")
         doc.save(task / "template.docx")
-    lib = Library(root, course, "01", True)
+    lib = Library(root, course, "01", True, episode_namespace=namespace)
     if "ocr" in c:
         # 故障注入模拟字母 O 与数字 0 混淆，测消费方是否降级，不冒充 OCR 准确率。
         from .media.ocr import VERSION, cache_ocr, extract
@@ -149,7 +149,7 @@ def fixture(root, c):
 
         key = next(k for k, d in lib.docs.items() if d.source_type == "screenshot")
         cache_ocr(lib, {**extract(lib, key, provider=Ambiguous()), "simulation": "mock-ocr"})
-        lib = Library(root, course, "01", True)
+        lib = Library(root, course, "01", True, episode_namespace=namespace)
     return lib
 
 

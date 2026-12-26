@@ -389,7 +389,7 @@ export default function App() {
         <div className="local">
           <span className="live" />
           <span>本地工作空间</span>
-          <small>v0.3.5</small>
+          <small>v0.4.0</small>
         </div>
       </aside>
       <main>

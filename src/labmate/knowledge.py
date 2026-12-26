@@ -136,6 +136,7 @@ class Library:
         secret: str = "",
         rebuild: bool = False,
         chunking: str = "structure",
+        episode_namespace: str = "",
     ):
         if chunking not in {"fixed", "recursive", "structure", "parent_child"}:
             raise ValueError("未知切分策略")
@@ -193,7 +194,14 @@ class Library:
                         continue
                     context = self.job if scope == "task" else ""
                     name = f"{scope}/{info.file_name}"
-                    docid = "D" + digest(str(folder), course.course_id, context, name)
+                    docid = "D" + digest(
+                        (episode_namespace + "/" + scope)
+                        if episode_namespace and demo
+                        else str(folder),
+                        course.course_id,
+                        context,
+                        name,
+                    )
                     ext = Path(info.file_name).suffix.lower()
                     doc = Document(
                         document_id=docid,

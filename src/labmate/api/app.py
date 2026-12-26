@@ -141,6 +141,9 @@ def create_app(root: Path | None = None):
 
         return discover()
 
+    from .training import mount_training
+
+    mount_training(app, tasks)
     mount_bench(app, tasks)
     mount_memory(app, tasks)
     mount_rag(app, tasks)

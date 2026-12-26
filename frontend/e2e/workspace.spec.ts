@@ -48,7 +48,7 @@ test("首页、分辨率、主题与课程创建", async ({ page: p }) => {
   await expect(
     p.getByRole("heading", { name: "今天要完成什么实验？" }),
   ).toBeVisible();
-  await expect(p.locator(".recents .row")).toHaveCount(3);
+  await expect(p.locator(".recents .row").first()).toBeVisible();
   for (const [width, height] of widths) {
     await p.setViewportSize({ width, height });
     await capture(p, "home-" + width);

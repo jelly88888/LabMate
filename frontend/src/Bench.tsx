@@ -282,6 +282,7 @@ export function Bench() {
       }
     >
       {dialog}
+      <Episodes />
       <section className="benchConfig">
         <label>
           模型来源
@@ -645,5 +646,40 @@ function Inspector({
       </details>
       <Timeline rows={row.trace} />
     </Modal>
+  );
+}
+
+function Episodes() {
+  const [open, set] = useState(false);
+  const q = useData<
+    {
+      episode_id: string;
+      task_id: string;
+      split: string;
+      reason: string;
+      provider: string;
+      step_count: number;
+      score: { reward: number };
+    }[]
+  >("training", open);
+  return (
+    <details className="benchMore" onToggle={(e) => set(e.currentTarget.open)}>
+      <summary>训练环境 · 查看本地轨迹与奖励</summary>
+      <button className="outline" onClick={() => q.refetch()}>
+        刷新轨迹
+      </button>
+      {!q.data?.length && (
+        <p>先在项目目录运行 python -m labmate.training group</p>
+      )}
+      {q.data?.map((r) => (
+        <details key={r.episode_id}>
+          <summary>
+            {r.task_id} · {r.provider} / {r.split} · {r.step_count} 步 ·{" "}
+            {r.reason} · 奖励 {r.score.reward}
+          </summary>
+          <pre className="audit">{JSON.stringify(r.score, null, 2)}</pre>
+        </details>
+      ))}
+    </details>
   );
 }
