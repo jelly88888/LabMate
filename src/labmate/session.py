@@ -3,6 +3,7 @@
 import json
 import re
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from time import perf_counter
 from uuid import uuid4
 
@@ -161,6 +162,29 @@ class Session(Runtime):
         view = compact(self.state, self.settings.context_chars, self.settings.context_tokens)
         self.store.event(self.state, "context", perf_counter(), context_chars=size(view))
         return view
+
+    def batch(self, calls):
+        # 只有互不依赖、来自不同文档的分页读取可并行。线程只改私有快照，串行提交结果。
+        if len(calls) < 2 or any(c.name not in {"read_evidence", "inspect_code"} for c in calls):
+            return super().batch(calls)
+        try:
+            ids = {arguments(c.arguments).get("document_id") for c in calls}
+        except (TypeError, ValueError, RecursionError):
+            return super().batch(calls)
+        if len(ids) != len(calls) or not ids <= self.ctx.library.docs.keys():
+            return super().batch(calls)
+
+        def prepare(c):
+            start = perf_counter()
+            ctx = Workspace(
+                self.state.model_copy(update={"evidence": {}, "reviewed": []}), self.ctx.library
+            )
+            return self.registry.invoke(ctx, c, batched=True), start
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            work = [pool.submit(prepare, c) for c in calls]
+            for c, future in zip(calls, work, strict=True):
+                self._execute(c, True, future)
 
     def progress(self):
         s = self.state

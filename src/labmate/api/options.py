@@ -16,6 +16,7 @@ from pydantic import ConfigDict
 
 from ..config import Settings
 from ..journal import directory
+from ..providers.diagnostics import diagnose
 from .catalog import Search, library
 from .schemas import Payload, Start
 from .store import checked, ordinary
@@ -194,6 +195,22 @@ def mount_options(app, tasks):
             tasks.db.put("options", "active", row)
             tasks.permits.clear()
             return get_settings()
+
+    @app.post("/api/settings/diagnostics")
+    def diagnostics():
+        return diagnose()
+
+    @app.post("/api/settings/diagnostics/authorization")
+    def authorize_diagnostic():
+        return issue(tasks, tasks.settings(), body=Probe(authorization=""))
+
+    @app.post("/api/settings/diagnostics/live")
+    def live_diagnostic(body: Probe):
+        cfg = tasks.settings()
+        consume(tasks, cfg, body.authorization, body=body)
+        if not cfg.budget or not cfg.input_price or not cfg.output_price:
+            raise HTTPException(422, "需先保存正预算与输入输出单价")
+        return diagnose(cfg, confirmed=True)
 
     @app.post("/api/settings/authorization")
     def probe_consent():

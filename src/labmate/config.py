@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
@@ -15,6 +16,15 @@ class Settings(BaseModel):
     model: str = ""
     vision_model: str = ""
     embedding_model: str = ""
+    reranker_model: str = ""
+    evaluation_model: str = ""
+    tool_protocol: Literal["native", "structured", "json"] = "native"
+    stream: bool = False
+    max_requests: int = Field(40, ge=1, le=500)
+    max_output: int = Field(4096, ge=64, le=64000)
+    budget: float = Field(0, ge=0, le=10000)
+    input_price: float = Field(0, ge=0, le=100000)
+    output_price: float = Field(0, ge=0, le=100000)
     max_retries: int = Field(default=2, ge=0, le=4)
     context_tokens: int = Field(64000, ge=4000, le=1000000)
     context_chars: int = Field(default=24000, ge=4000, le=200000)

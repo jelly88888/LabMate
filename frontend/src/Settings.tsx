@@ -15,6 +15,16 @@ type Config = {
   max_steps: number;
   context_chars: number;
   max_retries: number;
+  tool_protocol: string;
+  stream: boolean;
+  reranker_model: string;
+  evaluation_model: string;
+  context_tokens: number;
+  max_requests: number;
+  max_output: number;
+  budget: number;
+  input_price: number;
+  output_price: number;
   has_key: boolean;
   storage: string;
 };
@@ -168,6 +178,40 @@ function Editor({
     [info, hint] = useState(""),
     [busy, setBusy] = useState(false);
   const { allow, dialog } = useConsent();
+  const [diag, show] = useState<{
+    mode: string;
+    checks: Record<string, string>;
+    token_usage: ({ total_tokens: number } | null)[];
+  }>();
+  async function probe(live = false) {
+    setBusy(true);
+    fail("");
+    show(undefined);
+    try {
+      const path = "settings/diagnostics";
+      const authorization = live
+        ? await allow(
+            path,
+            {},
+            (c) =>
+              "发送合成文本和红色图片，检测已保存模型能力。预算 " +
+              c.budget +
+              "，可能产生费用。",
+          )
+        : "";
+      if (!live || authorization)
+        show(
+          await api(
+            path + (live ? "/live" : ""),
+            live ? { authorization } : {},
+          ),
+        );
+    } catch (e) {
+      fail(errors(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function update(test = false) {
     fail("");
     hint("");
@@ -241,6 +285,14 @@ function Editor({
             ["model", "对话模型"],
             ["vision_model", "视觉模型"],
             ["embedding_model", "Embedding 模型"],
+            ["reranker_model", "重排模型"],
+            ["evaluation_model", "评审模型"],
+            ["context_tokens", "上下文 Token 预算"],
+            ["max_requests", "最大请求数"],
+            ["max_output", "最大输出 Token"],
+            ["budget", "本次预算（0 不限金额）"],
+            ["input_price", "每百万输入 Token 单价"],
+            ["output_price", "每百万输出 Token 单价"],
             ["temperature", "Temperature · 需模型支持"],
             ["max_steps", "最大轮数"],
             ["timeout", "超时（秒）"],
@@ -266,6 +318,25 @@ function Editor({
             />
           </label>
         ))}
+        <label>
+          动作协议
+          <select
+            value={values.tool_protocol}
+            onChange={(e) => set({ ...values, tool_protocol: e.target.value })}
+          >
+            <option value="native">原生函数调用</option>
+            <option value="structured">结构化输出</option>
+            <option value="json">JSON 兼容</option>
+          </select>
+        </label>
+        <label>
+          流式接收
+          <input
+            type="checkbox"
+            checked={values.stream}
+            onChange={(e) => set({ ...values, stream: e.target.checked })}
+          />
+        </label>
         {has_key && (
           <label>
             清除网页密钥并停用环境密钥
@@ -292,6 +363,38 @@ function Editor({
       </form>
       {error && <p className="error">{error}</p>}
       {info && <p>{info}</p>}
+      <h3>模型能力诊断</h3>
+      <p>单价按所有模型中的最高值填写。预算为估算值，最终以服务商账单为准。</p>
+      <div className="actions">
+        <button className="outline" disabled={busy} onClick={() => probe()}>
+          Mock 协议自检
+        </button>
+        <button
+          className="outline"
+          disabled={busy || !has_key}
+          onClick={() => probe(true)}
+        >
+          在线合成探测
+        </button>
+      </div>
+      {diag && (
+        <div className="notice">
+          <strong>
+            {diag.mode} ·{" "}
+            {diag.token_usage.every((t) => t?.total_tokens != null)
+              ? diag.token_usage.reduce(
+                  (n, t) => n + (t?.total_tokens || 0),
+                  0,
+                ) + " Token"
+              : "用量未知"}
+          </strong>
+          {Object.entries(diag.checks).map(([key, value]) => (
+            <div key={key}>
+              {key} · {value}
+            </div>
+          ))}
+        </div>
+      )}
       {dialog}
     </Page>
   );

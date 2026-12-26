@@ -20,7 +20,18 @@ TOOLS = []
 
 def tool(description, params, terminal=False):
     def register(fn):
-        TOOLS.append(Tool(fn.__name__, description, params, fn, terminal))
+        read = fn.__name__ in ("inspect_code", "read_evidence")
+        TOOLS.append(
+            Tool(
+                fn.__name__,
+                description,
+                params,
+                fn,
+                terminal,
+                effect="read" if read else "state",
+                retries=int(read),
+            )
+        )
         return fn
 
     return register
@@ -107,7 +118,14 @@ class Differences(Schema):
     additional: list[Difference] = Field(default_factory=list, max_length=12)
 
 
+class Chapter(Schema):
+    section: Text
+    objective: Text
+    lines: list[Sentence] = Field(min_length=1, max_length=15)
+
+
 class Draft(Schema):
+    chapters: list[Chapter] = Field(default_factory=list, max_length=16)
     additions: list[Sentence] = Field(default_factory=list, max_length=60)
 
 
@@ -217,6 +235,14 @@ def check_requirements(ctx, p):
     s.draft = []
     return {
         "requirements": [r.model_dump() for r in s.task_requirements],
+        "writing_plan": [
+            {
+                "section": r.output_section,
+                "requirement": r.description,
+                "sources": r.linked_evidence,
+            }
+            for r in s.task_requirements
+        ],
         "questions": s.missing_information,
     }
 
@@ -264,7 +290,14 @@ def generate_draft(ctx, p):
     s = ctx.state
     if not s.checked or not s.task_requirements or s.phase != "conflicts":
         raise ToolError("check_requirements_and_conflicts_first")
-    draft(s, ctx.library.course, p.additions)
+    extras = list(p.additions)
+    for chapter in p.chapters:
+        if any(line.section != chapter.section for line in chapter.lines):
+            raise ToolError("chapter_mismatch")
+        extras.extend(chapter.lines)
+    if len(extras) > 100:
+        raise ToolError("too_many_sentences")
+    draft(s, ctx.library.course, extras)
     return {"draft": s.draft, "questions": s.missing_information}
 
 
