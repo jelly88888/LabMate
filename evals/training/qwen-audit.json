@@ -1,0 +1,27 @@
+{
+  "mode": "audit",
+  "tokenizer": "Qwen/Qwen3.8-27B",
+  "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+  "seed": 601,
+  "limit": 12288,
+  "manifest": "317b55337b68590f282c49c0f45c587b07f5b51d1978b403b2b61f044d2bb190",
+  "train": {
+    "samples": 9,
+    "tokens": 65555,
+    "longest": 8109,
+    "supervised": 4547
+  },
+  "validation": {
+    "samples": 1,
+    "tokens": 6370,
+    "longest": 6370,
+    "supervised": 480
+  },
+  "meta": {
+    "architecture": "Qwen3_5ForConditionalGeneration",
+    "base_parameters": 27356728560,
+    "adapter_parameters": 39845888,
+    "projections": 256,
+    "device": "meta"
+  }
+}

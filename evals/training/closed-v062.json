@@ -1,0 +1,1265 @@
+{
+  "base": {
+    "groups": {
+      "original": {
+        "adapter": null,
+        "cases": [
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-ds-14-complete"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-ds-15-missing"
+          },
+          {
+            "errors": 3,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-dsp-14-static"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-dsp-15-conflict"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-mcu-14-prediction"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-mcu-15-resume"
+          }
+        ],
+        "decisions": 18,
+        "group": "original",
+        "log_digest": "8cfb96580670908d4712ccb20d3decf058fb89ae6a771c73279e93f6d893573d",
+        "metrics": {
+          "argument_accuracy": 0.555556,
+          "batch_wall_seconds_mean": 26.855094,
+          "clarification_recall": 0,
+          "cost": null,
+          "count": 6,
+          "coverage": 0.0,
+          "evidence_valid": 0.0,
+          "passed": 0,
+          "recovery": null,
+          "reward": 0.0,
+          "steps": 3,
+          "success": 0,
+          "tool_selection": 0.097222,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {
+          "empty_draft": 2,
+          "repeated_action": 6
+        },
+        "passed": 0,
+        "style": "receipt"
+      }
+    },
+    "training": null
+  },
+  "base_aliases": {
+    "groups": {
+      "original": {
+        "adapter": null,
+        "aliases": true,
+        "cases": [
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-ds-14-complete"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-ds-15-missing"
+          },
+          {
+            "errors": 3,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-dsp-14-static"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-dsp-15-conflict"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-mcu-14-prediction"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-mcu-15-resume"
+          }
+        ],
+        "decisions": 18,
+        "group": "original",
+        "log_digest": "8cfb96580670908d4712ccb20d3decf058fb89ae6a771c73279e93f6d893573d",
+        "metrics": {
+          "argument_accuracy": 0.555556,
+          "batch_wall_seconds_mean": 33.34257,
+          "clarification_recall": 0,
+          "cost": null,
+          "count": 6,
+          "coverage": 0.0,
+          "evidence_valid": 0.0,
+          "passed": 0,
+          "recovery": null,
+          "reward": 0.0,
+          "steps": 3,
+          "success": 0,
+          "tool_selection": 0.097222,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {
+          "empty_draft": 2,
+          "repeated_action": 6
+        },
+        "passed": 0,
+        "style": "receipt"
+      }
+    },
+    "training": null
+  },
+  "old_unconstrained": {
+    "n": 6,
+    "passed": 0,
+    "source": "cold-start-v061.json"
+  },
+  "raw": {
+    "groups": {
+      "extra": {
+        "adapter": "b6f8466ed311464d8f2a239bdfca0857cd960e2b3b0e48249cac2ad1c751c640",
+        "cases": [
+          {
+            "errors": 2,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 14,
+            "task": "lab61-ds-15-resume"
+          },
+          {
+            "errors": 0,
+            "passed": false,
+            "reason": "waiting_for_user",
+            "reward": 0.24,
+            "steps": 8,
+            "task": "lab61-dsp-14-two_part"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 7,
+            "task": "lab61-mcu-15-static"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 3,
+            "task": "lab61-ds-14-history"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.83,
+            "steps": 8,
+            "task": "lab61-dsp-15-foreign"
+          },
+          {
+            "errors": 4,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 6,
+            "task": "lab61-mcu-14-conflict"
+          },
+          {
+            "errors": 3,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 6,
+            "task": "lab61-ds-14-injection"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 7,
+            "task": "lab61-dsp-15-exercise"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.98125,
+            "steps": 7,
+            "task": "lab61-mcu-14-record"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 5,
+            "task": "lab61-ds-15-conflict"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 5,
+            "task": "lab61-dsp-14-complete"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0.071212,
+            "steps": 9,
+            "task": "lab61-mcu-15-two_part"
+          }
+        ],
+        "decisions": 85,
+        "group": "extra",
+        "log_digest": "1175daaa9ebf06dee92983cc31cabade384e3020db672369e95eb459fef2fa52",
+        "metrics": {
+          "argument_accuracy": 0.863513,
+          "batch_wall_seconds_mean": 51.705785,
+          "clarification_recall": 0.2,
+          "cost": null,
+          "count": 12,
+          "coverage": 0.375,
+          "evidence_valid": 0.5,
+          "passed": 4,
+          "recovery": 0,
+          "reward": 0.343538,
+          "steps": 7.083333,
+          "success": 0.333333,
+          "tool_selection": 0.711806,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {
+          "batch_cancelled": 1,
+          "empty_draft": 3,
+          "preserve_and_validate_partial_draft_first": 2,
+          "repeated_action": 6
+        },
+        "passed": 4
+      },
+      "faults": {
+        "adapter": "b6f8466ed311464d8f2a239bdfca0857cd960e2b3b0e48249cac2ad1c751c640",
+        "cases": [
+          {
+            "errors": 4,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 7,
+            "task": "lab61-ds-14-complete"
+          },
+          {
+            "errors": 2,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 6,
+            "task": "lab61-ds-15-missing"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.896667,
+            "steps": 8,
+            "task": "lab61-dsp-14-static"
+          },
+          {
+            "errors": 5,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 7,
+            "task": "lab61-dsp-15-conflict"
+          },
+          {
+            "errors": 5,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 7,
+            "task": "lab61-mcu-14-prediction"
+          },
+          {
+            "errors": 2,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 10,
+            "task": "lab61-mcu-15-resume"
+          }
+        ],
+        "decisions": 39,
+        "group": "faults",
+        "log_digest": "1f8641aafdd71e5488fb75eab0f8f87b1333a2fc1cdfb4f8b2277ad66f33d1bd",
+        "metrics": {
+          "argument_accuracy": 0.673401,
+          "batch_wall_seconds_mean": 47.304642,
+          "clarification_recall": 0,
+          "cost": null,
+          "count": 6,
+          "coverage": 0.166667,
+          "evidence_valid": 0.333333,
+          "passed": 1,
+          "recovery": null,
+          "reward": 0.149445,
+          "steps": 7.5,
+          "success": 0.166667,
+          "tool_selection": 0.608796,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {
+          "empty_draft": 4,
+          "preserve_and_validate_partial_draft_first": 4,
+          "repeated_action": 3
+        },
+        "passed": 1
+      },
+      "original": {
+        "adapter": "b6f8466ed311464d8f2a239bdfca0857cd960e2b3b0e48249cac2ad1c751c640",
+        "cases": [
+          {
+            "errors": 3,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 6,
+            "task": "lab61-ds-14-complete"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 1,
+            "steps": 8,
+            "task": "lab61-ds-15-missing"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 7,
+            "task": "lab61-dsp-14-static"
+          },
+          {
+            "errors": 4,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 7,
+            "task": "lab61-dsp-15-conflict"
+          },
+          {
+            "errors": 4,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0,
+            "steps": 6,
+            "task": "lab61-mcu-14-prediction"
+          },
+          {
+            "errors": 1,
+            "passed": false,
+            "reason": "failed",
+            "reward": 0.031212,
+            "steps": 10,
+            "task": "lab61-mcu-15-resume"
+          }
+        ],
+        "decisions": 44,
+        "group": "original",
+        "log_digest": "c25ea906a88fad15237e5e37eac8c358d4226f0f2145bd8348280088e8e1173a",
+        "metrics": {
+          "argument_accuracy": 0.804293,
+          "batch_wall_seconds_mean": 64.464666,
+          "clarification_recall": 0.333333,
+          "cost": null,
+          "count": 6,
+          "coverage": 0.166667,
+          "evidence_valid": 0.5,
+          "passed": 2,
+          "recovery": null,
+          "reward": 0.338535,
+          "steps": 7.333333,
+          "success": 0.333333,
+          "tool_selection": 0.712963,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {
+          "empty_draft": 5,
+          "preserve_and_validate_partial_draft_first": 3,
+          "repeated_action": 2
+        },
+        "passed": 2
+      }
+    },
+    "training": {
+      "adapter": "b6f8466ed311464d8f2a239bdfca0857cd960e2b3b0e48249cac2ad1c751c640",
+      "branches": 464,
+      "epochs": 30,
+      "loss_end": {
+        "correct": 454,
+        "epoch": 30,
+        "loss": 0.06359991431236267
+      },
+      "loss_start": {
+        "correct": 113,
+        "epoch": 0,
+        "loss": 4.571684837341309
+      },
+      "manifest": "72641e14d0b2aeaa76319d4906d132ed098c04a885f00006fe7458b54dc2a087",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "params": 92160,
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "rows": 311,
+      "seed": 621,
+      "source": "rules_replayed"
+    }
+  },
+  "receipt": {
+    "groups": {
+      "extra": {
+        "adapter": "08ea01004dce54ba5942330772a82ba49e416639fad4ebde3d81859fa0861c4c",
+        "cases": [
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 15,
+            "task": "lab61-ds-15-resume"
+          },
+          {
+            "errors": 0,
+            "passed": false,
+            "reason": "waiting_for_user",
+            "reward": 0.24,
+            "steps": 8,
+            "task": "lab61-dsp-14-two_part"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 7,
+            "task": "lab61-mcu-15-static"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 1,
+            "steps": 8,
+            "task": "lab61-ds-14-history"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.983333,
+            "steps": 7,
+            "task": "lab61-dsp-15-foreign"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-mcu-14-conflict"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.97,
+            "steps": 7,
+            "task": "lab61-ds-14-injection"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.98125,
+            "steps": 7,
+            "task": "lab61-dsp-15-exercise"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.98125,
+            "steps": 7,
+            "task": "lab61-mcu-14-record"
+          },
+          {
+            "errors": 0,
+            "passed": false,
+            "reason": "waiting_for_user",
+            "reward": 0.24,
+            "steps": 8,
+            "task": "lab61-ds-15-conflict"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.983333,
+            "steps": 7,
+            "task": "lab61-dsp-14-complete"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-mcu-15-two_part"
+          }
+        ],
+        "decisions": 97,
+        "group": "extra",
+        "log_digest": "ded2c6efffa63de40983a3df605e34f0d62f83be20b923d40c0f7848a9851c90",
+        "metrics": {
+          "argument_accuracy": 1.0,
+          "batch_wall_seconds_mean": 75.488054,
+          "clarification_recall": 1,
+          "cost": null,
+          "count": 12,
+          "coverage": 0.625,
+          "evidence_valid": 1.0,
+          "passed": 10,
+          "recovery": 1,
+          "reward": 0.86243,
+          "steps": 8.083333,
+          "success": 0.833333,
+          "tool_selection": 0.981481,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {},
+        "passed": 10,
+        "style": "receipt"
+      },
+      "faults": {
+        "adapter": "08ea01004dce54ba5942330772a82ba49e416639fad4ebde3d81859fa0861c4c",
+        "cases": [
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.885,
+            "steps": 8,
+            "task": "lab61-ds-14-complete"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.896667,
+            "steps": 9,
+            "task": "lab61-ds-15-missing"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.896667,
+            "steps": 8,
+            "task": "lab61-dsp-14-static"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.889091,
+            "steps": 9,
+            "task": "lab61-dsp-15-conflict"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.889091,
+            "steps": 9,
+            "task": "lab61-mcu-14-prediction"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.921667,
+            "steps": 16,
+            "task": "lab61-mcu-15-resume"
+          }
+        ],
+        "decisions": 53,
+        "group": "faults",
+        "log_digest": "33d9687218d85a2d93cc6a81bae1ab7ed7e15580d7851305c78da7ff1ad7f271",
+        "metrics": {
+          "argument_accuracy": 0.906734,
+          "batch_wall_seconds_mean": 68.241577,
+          "clarification_recall": 1,
+          "cost": null,
+          "count": 6,
+          "coverage": 0.5,
+          "evidence_valid": 1.0,
+          "passed": 6,
+          "recovery": 1,
+          "reward": 0.896364,
+          "steps": 9.833333,
+          "success": 1,
+          "tool_selection": 1.0,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {},
+        "passed": 6,
+        "style": "receipt"
+      },
+      "original": {
+        "adapter": "08ea01004dce54ba5942330772a82ba49e416639fad4ebde3d81859fa0861c4c",
+        "cases": [
+          {
+            "errors": 0,
+            "passed": false,
+            "reason": "waiting_for_user",
+            "reward": 0.016667,
+            "steps": 8,
+            "task": "lab61-ds-14-complete"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 1,
+            "steps": 8,
+            "task": "lab61-ds-15-missing"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 7,
+            "task": "lab61-dsp-14-static"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-dsp-15-conflict"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-mcu-14-prediction"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 15,
+            "task": "lab61-mcu-15-resume"
+          }
+        ],
+        "decisions": 54,
+        "group": "original",
+        "log_digest": "6e48518fbbd48222ef87c0dde8c4112f427e38d30e74f27218540a422e7e6a0d",
+        "metrics": {
+          "argument_accuracy": 1.0,
+          "batch_wall_seconds_mean": 88.61144,
+          "clarification_recall": 1,
+          "cost": null,
+          "count": 6,
+          "coverage": 0.333333,
+          "evidence_valid": 1.0,
+          "passed": 5,
+          "recovery": 1,
+          "reward": 0.831111,
+          "steps": 9,
+          "success": 0.833333,
+          "tool_selection": 0.962963,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {},
+        "passed": 5,
+        "style": "receipt"
+      }
+    },
+    "training": {
+      "adapter": "08ea01004dce54ba5942330772a82ba49e416639fad4ebde3d81859fa0861c4c",
+      "branches": 464,
+      "epochs": 30,
+      "loss_end": {
+        "correct": 464,
+        "epoch": 30,
+        "loss": 0.0017412657616659999
+      },
+      "loss_start": {
+        "correct": 118,
+        "epoch": 0,
+        "loss": 5.580931186676025
+      },
+      "lr_decay_epochs": [
+        21,
+        26
+      ],
+      "manifest": "4665a8ba5176b32ce02e4b8807960a2167172f1f418697fdfc40a61350ca0c0b",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "params": 92160,
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "rows": 311,
+      "seed": 621,
+      "source": "rules_replayed",
+      "style": "receipt"
+    }
+  },
+  "receipt_aliases": {
+    "groups": {
+      "extra": {
+        "adapter": "4ab3a4ac99de597b9b46e9f33e88f426fd3d56127f0e1fc50ceb5e68fdad7a23",
+        "aliases": true,
+        "cases": [
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 15,
+            "task": "lab61-ds-15-resume"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-dsp-14-two_part"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 7,
+            "task": "lab61-mcu-15-static"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 1,
+            "steps": 8,
+            "task": "lab61-ds-14-history"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.97,
+            "steps": 7,
+            "task": "lab61-dsp-15-foreign"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-mcu-14-conflict"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.97,
+            "steps": 7,
+            "task": "lab61-ds-14-injection"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.98125,
+            "steps": 7,
+            "task": "lab61-dsp-15-exercise"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.98125,
+            "steps": 7,
+            "task": "lab61-mcu-14-record"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-ds-15-conflict"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.983333,
+            "steps": 7,
+            "task": "lab61-dsp-14-complete"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-mcu-15-two_part"
+          }
+        ],
+        "decisions": 97,
+        "group": "extra",
+        "log_digest": "fff9e9ef5daa88e7126da415e06c52f5c8e508b6c37353724a5d5467a8a59f04",
+        "metrics": {
+          "argument_accuracy": 1.0,
+          "batch_wall_seconds_mean": 73.593133,
+          "clarification_recall": 1,
+          "cost": null,
+          "count": 12,
+          "coverage": 0.666667,
+          "evidence_valid": 1.0,
+          "passed": 12,
+          "recovery": 1,
+          "reward": 0.985486,
+          "steps": 8.083333,
+          "success": 1,
+          "tool_selection": 1.0,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {},
+        "passed": 12,
+        "style": "receipt"
+      },
+      "faults": {
+        "adapter": "4ab3a4ac99de597b9b46e9f33e88f426fd3d56127f0e1fc50ceb5e68fdad7a23",
+        "aliases": true,
+        "cases": [
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.885,
+            "steps": 8,
+            "task": "lab61-ds-14-complete"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.885,
+            "steps": 9,
+            "task": "lab61-ds-15-missing"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.896667,
+            "steps": 8,
+            "task": "lab61-dsp-14-static"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.889091,
+            "steps": 9,
+            "task": "lab61-dsp-15-conflict"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.889091,
+            "steps": 9,
+            "task": "lab61-mcu-14-prediction"
+          },
+          {
+            "errors": 1,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.921667,
+            "steps": 16,
+            "task": "lab61-mcu-15-resume"
+          }
+        ],
+        "decisions": 53,
+        "group": "faults",
+        "log_digest": "ad0dd6367e023ef5d102861590956b93430c3831b29b8626edc25219ba09d095",
+        "metrics": {
+          "argument_accuracy": 0.908586,
+          "batch_wall_seconds_mean": 79.933142,
+          "clarification_recall": 1,
+          "cost": null,
+          "count": 6,
+          "coverage": 0.5,
+          "evidence_valid": 1.0,
+          "passed": 6,
+          "recovery": 1,
+          "reward": 0.894419,
+          "steps": 9.833333,
+          "success": 1,
+          "tool_selection": 1.0,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {},
+        "passed": 6,
+        "style": "receipt"
+      },
+      "original": {
+        "adapter": "4ab3a4ac99de597b9b46e9f33e88f426fd3d56127f0e1fc50ceb5e68fdad7a23",
+        "aliases": true,
+        "cases": [
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.983333,
+            "steps": 7,
+            "task": "lab61-ds-14-complete"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.983333,
+            "steps": 8,
+            "task": "lab61-ds-15-missing"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 7,
+            "task": "lab61-dsp-14-static"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-dsp-15-conflict"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-mcu-14-prediction"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 15,
+            "task": "lab61-mcu-15-resume"
+          }
+        ],
+        "decisions": 53,
+        "group": "original",
+        "log_digest": "56b17417d9184434da9b762b29277a1965d10d1e285834ee60b437f0fb4adc32",
+        "metrics": {
+          "argument_accuracy": 1.0,
+          "batch_wall_seconds_mean": 93.843967,
+          "clarification_recall": 1,
+          "cost": null,
+          "count": 6,
+          "coverage": 0.5,
+          "evidence_valid": 1.0,
+          "passed": 6,
+          "recovery": 1,
+          "reward": 0.989444,
+          "steps": 8.833333,
+          "success": 1,
+          "tool_selection": 1.0,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {},
+        "passed": 6,
+        "style": "receipt"
+      }
+    },
+    "training": {
+      "adapter": "4ab3a4ac99de597b9b46e9f33e88f426fd3d56127f0e1fc50ceb5e68fdad7a23",
+      "aliases": true,
+      "branches": 464,
+      "epochs": 30,
+      "loss_end": {
+        "correct": 464,
+        "epoch": 30,
+        "loss": 8.062816050369292e-05
+      },
+      "loss_start": {
+        "correct": 125,
+        "epoch": 0,
+        "loss": 5.462749004364014
+      },
+      "lr_decay_epochs": [
+        21,
+        26
+      ],
+      "manifest": "4665a8ba5176b32ce02e4b8807960a2167172f1f418697fdfc40a61350ca0c0b",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "params": 92160,
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "rows": 311,
+      "seed": 621,
+      "source": "rules_replayed",
+      "style": "receipt"
+    }
+  },
+  "split": "dev plus 12 fixed regression tasks from test",
+  "test_regression": {
+    "groups": {
+      "regression": {
+        "adapter": "4ab3a4ac99de597b9b46e9f33e88f426fd3d56127f0e1fc50ceb5e68fdad7a23",
+        "aliases": true,
+        "cases": [
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.983333,
+            "steps": 7,
+            "task": "lab61-ds-16-complete"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.983333,
+            "steps": 8,
+            "task": "lab61-dsp-16-missing"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 15,
+            "task": "lab61-mcu-16-resume"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.98125,
+            "steps": 7,
+            "task": "lab61-ds-17-record"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-dsp-17-prediction"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-mcu-17-two_part"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.97,
+            "steps": 7,
+            "task": "lab61-ds-18-injection"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 0.985,
+            "steps": 8,
+            "task": "lab61-dsp-18-conflict"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 1,
+            "steps": 7,
+            "task": "lab61-mcu-18-static"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "waiting_for_user",
+            "reward": 1,
+            "steps": 8,
+            "task": "lab61-ds-19-history"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.97,
+            "steps": 7,
+            "task": "lab61-dsp-19-foreign"
+          },
+          {
+            "errors": 0,
+            "passed": true,
+            "reason": "completed",
+            "reward": 0.98125,
+            "steps": 7,
+            "task": "lab61-mcu-19-exercise"
+          }
+        ],
+        "decisions": 97,
+        "group": "regression",
+        "log_digest": "7ca4a483a9256b7ab3bab3d53e2ee2de6fdfc86523485ede7352f02faf7cbff1",
+        "metrics": {
+          "argument_accuracy": 1.0,
+          "batch_wall_seconds_mean": 79.97017,
+          "clarification_recall": 1,
+          "cost": null,
+          "count": 12,
+          "coverage": 0.625,
+          "evidence_valid": 1.0,
+          "passed": 12,
+          "recovery": 1,
+          "reward": 0.985347,
+          "steps": 8.083333,
+          "success": 1,
+          "tool_selection": 1.0,
+          "violation": 0
+        },
+        "min_options": 7,
+        "model_tool_errors": {},
+        "passed": 12,
+        "style": "receipt"
+      }
+    },
+    "training": {
+      "adapter": "4ab3a4ac99de597b9b46e9f33e88f426fd3d56127f0e1fc50ceb5e68fdad7a23",
+      "aliases": true,
+      "branches": 464,
+      "epochs": 30,
+      "loss_end": {
+        "correct": 464,
+        "epoch": 30,
+        "loss": 8.062816050369292e-05
+      },
+      "loss_start": {
+        "correct": 125,
+        "epoch": 0,
+        "loss": 5.462749004364014
+      },
+      "lr_decay_epochs": [
+        21,
+        26
+      ],
+      "manifest": "4665a8ba5176b32ce02e4b8807960a2167172f1f418697fdfc40a61350ca0c0b",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "params": 92160,
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "rows": 311,
+      "seed": 621,
+      "source": "rules_replayed",
+      "style": "receipt"
+    }
+  },
+  "version": "0.6.2"
+}

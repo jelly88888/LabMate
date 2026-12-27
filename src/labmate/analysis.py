@@ -184,7 +184,10 @@ def extract(s: SessionState, course: Course, extra=()):
             )
             and len(item) > 3
         ):
-            add(item, "user")
+            static_only = request.startswith("仅作静态核查") and not re.search(
+                "运行|实测|测量", item
+            )
+            add(item, "user", ["source_code"] if static_only else None)
     reqs = [
         r
         for r in reqs

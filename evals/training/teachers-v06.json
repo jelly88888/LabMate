@@ -1,0 +1,194 @@
+{
+  "schema": "labmate.sft.v1",
+  "dataset": "dc8293c352abfe73be0fdca503b7ac53566f1154a4b240a849dc181052459aa0",
+  "files": {
+    "train": {
+      "rows": 30,
+      "sha256": "7cb87fd69dd62d246c456ffdd0e6dc4e8f79d40f04f251891906c7f0c76132ea"
+    },
+    "validation": {
+      "rows": 6,
+      "sha256": "e549483786400aa7657a1c8ea4b882b82280c175d9a7f30bc8467ffdc371e98e"
+    },
+    "candidate": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "offline": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hard": {
+      "rows": 37,
+      "sha256": "41fbcc6aaa5bf37f87bd80d9484830faaadb86c0e9c4507ab64bf51d9cfae14d"
+    },
+    "audit": {
+      "rows": 69,
+      "sha256": "04db064ee46192a2fa5879752e61bb8c9a6b6c4f46dbf6fa94dda83d9cfa38b6"
+    }
+  },
+  "tiers": {
+    "approved": 32,
+    "rejected": 4,
+    "hard": 33
+  },
+  "validation_families": [
+    "ds-hash",
+    "dsp-ecg",
+    "mcu-button",
+    "mcu-systick"
+  ],
+  "reviews": "951cf5310224d279aacd415c713004087c8848caabe0d07039d4c0424b607215",
+  "model_metrics": {
+    "qwen4-max": {
+      "count": 16,
+      "passed": 11,
+      "reward": 0.652996,
+      "coverage": 0.71875,
+      "tool_selection": 0.96441,
+      "argument_accuracy": 0.955685,
+      "evidence_valid": 0.888542,
+      "success": 0.6875,
+      "violation": 0.25,
+      "clarification_recall": 0.8,
+      "recovery": 1,
+      "steps": 7.0625,
+      "latency": 16.462027,
+      "cost": null,
+      "calls": 113,
+      "profiles": {
+        "actions-v6": 12,
+        "actions-v5.3": 4
+      },
+      "approved": 9,
+      "tokens": 638968
+    },
+    "deepseek-v4.1-flash-1017": {
+      "count": 15,
+      "passed": 8,
+      "reward": 0.530975,
+      "coverage": 0.5,
+      "tool_selection": 0.992593,
+      "argument_accuracy": 0.993333,
+      "evidence_valid": 0.905556,
+      "success": 0.533333,
+      "violation": 0.4,
+      "clarification_recall": 1,
+      "recovery": 0.666667,
+      "steps": 7.466667,
+      "latency": 10.023419,
+      "cost": null,
+      "calls": 112,
+      "profiles": {
+        "actions-v5.3": 15
+      },
+      "approved": 6,
+      "tokens": 593172
+    },
+    "deepseek-v4.1-flash-1214": {
+      "count": 22,
+      "passed": 11,
+      "reward": 0.515155,
+      "coverage": 0.5,
+      "tool_selection": 0.938384,
+      "argument_accuracy": 0.937289,
+      "evidence_valid": 0.82197,
+      "success": 0.5,
+      "violation": 0.363636,
+      "clarification_recall": 0.818182,
+      "recovery": 0.5,
+      "steps": 7,
+      "latency": 9.893987,
+      "cost": null,
+      "calls": 154,
+      "profiles": {
+        "actions-v5.1": 17,
+        "actions-v5.2": 2,
+        "actions-v5": 3
+      },
+      "approved": 10,
+      "tokens": 841782
+    },
+    "kimi-k3.1-pro": {
+      "count": 16,
+      "passed": 9,
+      "reward": 0.554054,
+      "coverage": 0.510417,
+      "tool_selection": 0.938368,
+      "argument_accuracy": 0.933716,
+      "evidence_valid": 0.817708,
+      "success": 0.5625,
+      "violation": 0.1875,
+      "clarification_recall": 0.857143,
+      "recovery": 0.666667,
+      "steps": 7.625,
+      "latency": 21.046278,
+      "cost": null,
+      "calls": 122,
+      "profiles": {
+        "actions-v6": 10,
+        "actions-v5.3": 6
+      },
+      "approved": 7,
+      "tokens": 584953
+    }
+  },
+  "split_families": {
+    "train": [
+      "ds-dfs",
+      "ds-graph",
+      "ds-search",
+      "ds-sort",
+      "ds-string",
+      "ds-tree",
+      "dsp-fft",
+      "dsp-pulse",
+      "dsp-wavelet",
+      "dsp-window",
+      "mcu-bridge",
+      "mcu-i2c",
+      "mcu-lcd",
+      "mcu-led",
+      "mcu-motor",
+      "mcu-usart"
+    ],
+    "validation": [
+      "ds-hash",
+      "dsp-ecg",
+      "mcu-button",
+      "mcu-systick"
+    ]
+  },
+  "metrics": {
+    "teacher": {
+      "count": 69,
+      "passed": 39,
+      "reward": 0.559578,
+      "coverage": 0.55314,
+      "tool_selection": 0.9562,
+      "argument_accuracy": 0.95291,
+      "evidence_valid": 0.854589,
+      "success": 0.565217,
+      "violation": 0.304348,
+      "clarification_recall": 0.866667,
+      "recovery": 0.7,
+      "steps": 7.26087,
+      "latency": 14.031187,
+      "cost": null
+    }
+  },
+  "total_tokens": 2658875,
+  "tasks": 57,
+  "courses": {
+    "dsp": 23,
+    "mcu": 24,
+    "ds": 22
+  },
+  "ledger": {
+    "deepseek-v4.1-flash-1214": 943045,
+    "deepseek-v4.1-flash-1017": 593172,
+    "kimi-k3.1-pro": 604946,
+    "qwen4-max": 677576
+  },
+  "scope": "仅汇总本地受控批次的完整轨迹。中断及更早单题仅计本地预占账本，费用未测。"
+}

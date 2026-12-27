@@ -1,0 +1,84 @@
+{
+  "mode": "smoke",
+  "tokenizer": "Qwen/Qwen3.8-27B",
+  "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+  "seed": 601,
+  "limit": 12288,
+  "manifest": "8e83d4f7d865658e8a6680953b62f2f45c2647f3636cd2a0a620363645f03a95",
+  "train": {
+    "samples": 4,
+    "tokens": 28422,
+    "longest": 7417,
+    "supervised": 1663
+  },
+  "validation": {
+    "samples": 1,
+    "tokens": 6778,
+    "longest": 6778,
+    "supervised": 451
+  },
+  "base": "random-tiny-qwen3_5-text",
+  "training": {
+    "version": 1,
+    "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+    "mode": "smoke",
+    "seed": 601,
+    "data": "8e83d4f7d865658e8a6680953b62f2f45c2647f3636cd2a0a620363645f03a95",
+    "limit": 12288,
+    "accumulation": 2,
+    "lr": 0.01,
+    "rank": 8
+  },
+  "resumed": false,
+  "trainable": 4352,
+  "total": 72000,
+  "adapter_change": 0.0599413625895977,
+  "loss_before": 6.77071279828547,
+  "loss_after": 6.54924460942675,
+  "val_before": 6.771651268005371,
+  "val_after": 6.552796840667725,
+  "reload_val": 6.552796840667725,
+  "steps": [
+    {
+      "step": 1,
+      "loss": 6.76991868019104,
+      "grad_norm": 0.08247141540050507,
+      "supervised": 761
+    },
+    {
+      "step": 2,
+      "loss": 6.7496178150177,
+      "grad_norm": 0.1288939267396927,
+      "supervised": 902
+    },
+    {
+      "step": 3,
+      "loss": 6.7047812938690186,
+      "grad_norm": 0.21406200528144836,
+      "supervised": 902
+    },
+    {
+      "step": 4,
+      "loss": 6.6493706703186035,
+      "grad_norm": 0.24459372460842133,
+      "supervised": 761
+    },
+    {
+      "step": 5,
+      "loss": 6.607727289199829,
+      "grad_norm": 0.24906565248966217,
+      "supervised": 761
+    },
+    {
+      "step": 6,
+      "loss": 6.579222202301025,
+      "grad_norm": 0.20409609377384186,
+      "supervised": 902
+    }
+  ],
+  "peak_cuda": null,
+  "resume_from": 3,
+  "continuous_sha256": "6356ce8bbc55afb021508b6209ad67ec68f630917caff34d0aa4caa4abe35b87",
+  "resumed_sha256": "6356ce8bbc55afb021508b6209ad67ec68f630917caff34d0aa4caa4abe35b87",
+  "verified": true
+}

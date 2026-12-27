@@ -1,6 +1,36 @@
-# LabMate V0.4 · A Multimodal Personal Academic Agent
+# LabMate V0.6.3 · 本机 LoRA 训练顺序对照
 
-从实际实验工具交互中生成可审计轨迹。V0.4 实现训练环境、独立评分、回放、组采样与 SFT 格式导出。尚未蒸馏教师模型或训练 Qwen 权重。
+在相同的 90 条合成规则示范上，Qwen2.5-0.5B-Instruct 分别按全局随机和四阶段顺序训练两轮。22 道单步开发题中，含参数的调用完全匹配分别为 15 和 10 道。两组在带参和并行阶段均未命中。单种子结果仅用于诊断。[复现与实验边界](docs/ORDER_V0.6.3.md) · [分阶段计数](evals/training/order-v063.json)
+
+换机使用本次快照可运行 `git clone --branch feat/v0.6.3-order-ci https://github.com/jelly88888/LabMate.git`，进入目录执行 `uv sync --locked`。工作台还需在 frontend 下执行 `npm ci`。仓库不含本机密钥、私人材料、教师原始输出和模型文件。
+
+## V0.6.2 · 教师轨迹扩充与多轮工具核查
+
+[实验报告与复现](docs/CLOSED_LOOP_V0.6.2.md) · [教师数据审计](evals/training/teachers-v062.json) · [闭环实测](evals/training/closed-v062.json)
+
+四个百炼模型新增 30 条完整核查轨迹和 52 个纠错回答。实际执行、逐条复核和去重后，教师训练集从 30 段扩充到 85 段，原内部验证集保持 6 段。教师数据只做质检与分词，本轮本机 LoRA 使用独立的规则示范。
+
+Qwen2.5-0.5B-Instruct 在原 6 道开发题上从自由生成时的 0/6 提升至受约束调用时的 6/6。3 道完成，3 道正确追问并等待。给每题注入一次已知类型的工具故障后，6 道仍能恢复并通过。另 12 道开发题和从测试集中固定选取的 12 道合成回归题分别通过 12/12。这个结果同时依赖可见参数绑定、候选约束和训练，不代表任意任务下的自由生成能力。27B 训练与 GRPO 尚未执行。
+
+## V0.6.1 · 本机 LoRA 冷启动
+
+[复现与局限](docs/PREFLIGHT_V0.6.1.md) · [实验结果](evals/training/cold-start-v061.json) · [合成任务清单](evals/training/curriculum.json)
+
+新增 60 个主题、720 个合成场景，按主题隔离。规则轨迹经回放、证据检查和重复监督过滤后得到 546 段训练数据和 78 段开发数据。使用其中的单步工具示范，在本机 CPU 上完成 Qwen2.5-0.5B-Instruct 的两次独立 LoRA 训练与生成对比。第二次训练后，开发集单步工具与参数完全匹配 13/16，独立执行完整任务通过 0/6。已把相同来源的数据进一步整理为 3,866 条分阶段训练决策和 552 条开发决策。历史教师轨迹只做离线复核。27B 训练和 GRPO 仍待验证。
+
+## V0.6 教师轨迹蒸馏
+
+[V0.6 三教师扩充与恢复](docs/EXPANSION_V0.6.md) · [四教师统计](evals/training/teachers-v06.json) · [断点验证](evals/training/checkpoint-v06.json)
+
+四位教师累计 69 条可重放轨迹，覆盖全部 57 道训练题。32 条通过自动筛选及开发助手逐项复核。更正与追问后重建上下文，共形成 30 段训练和 6 段内部验证，来源族不交叉。训练集覆盖 11 个工具。基于微型模型的优化器断点已验证，27B 尚未训练。
+
+[V0.6 离线训练指南](docs/SFT_V0.6.md) · [分词与结构检查](evals/training/qwen-audit.json) · [微型 LoRA 更新记录](evals/training/tiny-lora.json)
+
+已用 Qwen3.8-27B 的固定分词器和聊天模板核对监督位置。CPU 上用规则样本对随机微型模型进行了两次独立的 8 步 LoRA 验证，复载后损失一致。27B 权重训练尚未执行。
+
+[教师采集与质量控制](docs/DISTILL_V0.5.md) · [真实试点指标](evals/training/teacher-pilot.json)
+
+V0.5 首轮在 17 道训练集合成题上采集了 22 条完整的 DeepSeek 工具交互轨迹。10 条通过筛选与内容复核，按来源族拆成 9 条训练和 1 条内部验证。含同题迭代，不代表盲测表现。
 
 **[V0.4 实验与面试手册](docs/TRAINING_V0.4.md)** · [轨迹契约](evals/training/episode.schema.json) · [评分结果](evals/training/results.json) · [架构图](ARCHITECTURE.md) · [工作台学习指南](docs/LEARNING_GUIDE_V0.3.md)
 
