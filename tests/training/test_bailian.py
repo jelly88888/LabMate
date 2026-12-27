@@ -65,3 +65,14 @@ def test_unknown_usage_blocks_next(tmp_path):
     with pytest.raises(ProviderError):
         p.post("chat/completions", {"model": p.model})
     assert len(p.requests) == 1
+
+
+def test_remaining_respects_prior_reservations(tmp_path):
+    model = MODELS["secondary"]
+    q = Quota(tmp_path, 1000000)
+    q.debit(model, 951000)
+    fresh = Quota(tmp_path, 800000)
+    assert fresh.remaining(model) == 49000
+    assert fresh.remaining(MODELS["previous"]) == 800000
+    with pytest.raises(ProviderError):
+        fresh.debit(model, 49001)

@@ -39,6 +39,13 @@ class Quota:
         self.reserved = 0
         self.error = None
 
+    def remaining(self, model):
+        """取本次上限与本机累计上限的较小值。仅作为预检，实际扣减仍在事务内。"""
+        with closing(sqlite3.connect(ordinary(self.db))) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS quota(model TEXT PRIMARY KEY,used INTEGER)")
+            row = db.execute("SELECT used FROM quota WHERE model=?", (model,)).fetchone()
+        return max(0, min(self.limit - self.reserved, 1000000 - (row[0] if row else 0)))
+
     def debit(self, model, amount, *, settle=False):
         with closing(sqlite3.connect(ordinary(self.db))) as db, db:
             db.execute("BEGIN IMMEDIATE")

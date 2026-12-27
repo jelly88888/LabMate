@@ -1,12 +1,16 @@
 # LabMate V0.6 开发版 · 多模态学习智能体与教师轨迹蒸馏
 
+[V0.6 三教师扩充与恢复](docs/EXPANSION_V0.6.md) · [四教师统计](evals/training/teachers-v06.json) · [断点验证](evals/training/checkpoint-v06.json)
+
+四位教师累计 69 条可重放轨迹，覆盖全部 57 道训练题。32 条通过自动筛选及开发助手逐项复核。更正与追问后重建上下文，共形成 30 段训练和 6 段内部验证，来源族不交叉。训练集覆盖 11 个工具。基于微型模型的优化器断点已验证，27B 尚未训练。
+
 [V0.6 离线训练指南](docs/SFT_V0.6.md) · [分词与结构检查](evals/training/qwen-audit.json) · [微型 LoRA 更新记录](evals/training/tiny-lora.json)
 
 已用 Qwen3.8-27B 的固定分词器和聊天模板核对监督位置。CPU 上用规则样本对随机微型模型进行了两次独立的 8 步 LoRA 验证，复载后损失一致。27B 权重训练尚未执行。
 
 [教师采集与质量控制](docs/DISTILL_V0.5.md) · [真实试点指标](evals/training/teacher-pilot.json)
 
-在 17 道训练集合成题上采集了 22 条完整的 DeepSeek 工具交互轨迹。10 条通过筛选与内容复核，按来源族拆成 9 条训练和 1 条内部验证。含同题迭代，不代表盲测表现。
+V0.5 首轮在 17 道训练集合成题上采集了 22 条完整的 DeepSeek 工具交互轨迹。10 条通过筛选与内容复核，按来源族拆成 9 条训练和 1 条内部验证。含同题迭代，不代表盲测表现。
 
 **[V0.4 实验与面试手册](docs/TRAINING_V0.4.md)** · [轨迹契约](evals/training/episode.schema.json) · [评分结果](evals/training/results.json) · [架构图](ARCHITECTURE.md) · [工作台学习指南](docs/LEARNING_GUIDE_V0.3.md)
 

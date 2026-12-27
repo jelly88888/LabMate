@@ -4,9 +4,11 @@ import argparse
 import json
 import math
 import os
+import random
 from pathlib import Path
 from uuid import uuid4
 
+from . import checkpoint
 from .data import MODEL, REV, dataset, digest, read, tokenizer
 
 
@@ -159,6 +161,17 @@ def loss(model, row):
     return torch.nn.functional.cross_entropy(logits.float(), target[pos])
 
 
+def indices(size, step, accumulation, seed):
+    """按轮次重建相同遍历顺序。断点恢复不依赖上次迭代器。"""
+    result = []
+    for pos in range(step * accumulation, (step + 1) * accumulation):
+        epoch, index = divmod(pos, size)
+        order = list(range(size))
+        random.Random(seed + epoch).shuffle(order)
+        result.append(order[index])
+    return result
+
+
 def fit(args, train, valid, out):
     import torch
     from peft import PeftModel, prepare_model_for_kbit_training
@@ -179,7 +192,7 @@ def fit(args, train, valid, out):
     model, params = attach(base)
     sample = next(v for k, v in params.items() if "lora_B" in k)
     initial = sample.detach().clone()
-    opt = torch.optim.AdamW(params.values(), lr=0.01 if smoke else 0.0001, weight_decay=0)
+    opt = torch.optim.AdamW(params.values(), lr=args.lr, weight_decay=0)
 
     def evaluate(net, rows):
         net.eval()
@@ -189,16 +202,24 @@ def fit(args, train, valid, out):
 
     initial_loss = evaluate(model, train)
     initial_val = evaluate(model, valid)
-    trace = []
-    for i in range(args.steps):
+    config = checkpoint.signature(args)
+    trace = checkpoint.restore(args.resume, params, opt, config, args.steps) if args.resume else []
+    for i in range(len(trace), args.steps):
         model.train()
         opt.zero_grad(set_to_none=True)
-        value = loss(model, train[i % len(train)])
-        value.backward()
+        rows = [train[j] for j in indices(len(train), i, args.accumulation, args.seed)]
+        total = stats(rows)["supervised"]
+        value = 0.0
+        for row in rows:
+            piece = loss(model, row) * (stats([row])["supervised"] / total)
+            piece.backward()
+            value += piece.item()
         norm = torch.nn.utils.clip_grad_norm_(list(params.values()), 1, error_if_nonfinite=True)
         opt.step()
-        event = dict(step=i + 1, loss=value.item(), grad_norm=norm.item())
+        event = dict(step=i + 1, loss=value, grad_norm=norm.item(), supervised=total)
         trace.append(event)
+        if args.save_every and (i + 1) % args.save_every == 0:
+            checkpoint.save(out, params, opt, config, trace)
         print(event, flush=True)
     end = evaluate(model, train)
     val = evaluate(model, valid)
@@ -215,6 +236,8 @@ def fit(args, train, valid, out):
         if abs(reloaded - val) > 1e-5 or end >= initial_loss:
             raise ValueError("未通过小样本拟合或适配器复载检查")
     return dict(
+        training=config,
+        resumed=bool(args.resume),
         trainable=sum(v.numel() for v in params.values()),
         total=sum(v.numel() for v in model.parameters()),
         adapter_change=change,
@@ -236,7 +259,11 @@ def main():
     p.add_argument("--fetch-tokenizer", action="store_true")
     p.add_argument("--base", type=Path)
     p.add_argument("--confirm-training-rights-and-compute", action="store_true")
-    p.add_argument("--steps", type=int, default=8)
+    p.add_argument("--steps", type=int, default=8, help="目标总步数，包含恢复前的步数")
+    p.add_argument("--lr", type=float)
+    p.add_argument("--save-every", type=int, default=0)
+    p.add_argument("--resume", type=Path)
+    p.add_argument("--accumulation", type=int, default=1)
     p.add_argument("--limit", type=int, default=12288)
     p.add_argument("--seed", type=int, default=601)
     a = p.parse_args()
@@ -244,6 +271,14 @@ def main():
         p.error("请核实训练许可、权重和算力授权")
     if not 1 <= a.steps <= 100000 or not 128 <= a.limit <= 262144:
         p.error("训练参数超出范围")
+    if a.lr is None:
+        a.lr = 0.01 if a.mode == "smoke" else 0.0001
+    if not (0 < a.lr <= 0.1 and 1 <= a.accumulation <= 64 and 0 <= a.save_every <= a.steps):
+        p.error("学习率、梯度累积或保存周期无效")
+    if a.mode == "audit" and (a.resume or a.save_every):
+        p.error("审计模式不读写断点")
+    if a.resume:
+        checkpoint.metadata(a.resume, checkpoint.signature(a), a.steps)
     os.environ["HF_HUB_OFFLINE"] = "1"
     tok = tokenizer(a.tokenizer, a.fetch_tokenizer)
     if a.mode == "smoke":

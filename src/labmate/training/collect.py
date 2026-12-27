@@ -5,6 +5,7 @@ import getpass
 import json
 import os
 from pathlib import Path
+from uuid import uuid4
 
 from ..config import Settings
 from ..materials import is_link as linked
@@ -86,7 +87,10 @@ def collect(cfg, key):
                     raise ValueError("检查历史失败或计划不匹配")
                 quota.reserved += sum(u["total_tokens"] for u in r["usage"])
                 continue
-            if quota.limit - quota.reserved < 65000:
+            if (folder / "pause").exists():
+                print("按本地暂停标记停止，已完成记录已保留")
+                break
+            if quota.remaining(cfg["model"]) < 65000:
                 print("剩余预算不足以安全启动下一题")
                 break
             r = rollout(
@@ -100,7 +104,10 @@ def collect(cfg, key):
                 temperature=cfg["temperature"],
                 max_steps=18,
             )
-            write(dest, [r])
+            # 暂存文件必须和目标同卷，意外终止时不会把半条记录当成可恢复样本。
+            tmp = dest.with_name(uuid4().hex + ".partial")
+            write(tmp, [r])
+            tmp.rename(dest)
             print(
                 uid, r["reason"], r["score"]["reward"], r["errors"][:2], quota.reserved, flush=True
             )

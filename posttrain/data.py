@@ -62,12 +62,19 @@ def read(folder: Path, split):
         return items
 
     tier = "offline" if split == "offline" else "approved"
-    permitted = {(x["hash"], x["task"], x["family"]) for x in checked("audit") if x["tier"] == tier}
+    permitted = {
+        (x["hash"], x["task"], x["family"], x["model"], x["source"])
+        for x in checked("audit")
+        if x["tier"] == tier
+    }
     rows = checked(split)
+    if len({(x["episode_hash"], x["end_turn"]) for x in rows}) != len(rows):
+        raise ValueError("重复训练片段")
     for x in rows:
         if (
             x["schema"] != manifest["schema"]
-            or (x["episode_hash"], x["task_id"], x["family"]) not in permitted
+            or (x["episode_hash"], x["task_id"], x["family"], x["model"], x["source"])
+            not in permitted
             or x["source"] not in (("rules", "mock") if split == "offline" else ("teacher",))
             or (
                 split != "offline"

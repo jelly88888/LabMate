@@ -20,7 +20,7 @@ from .reward import verify
 NAMES = "list_materials search_knowledge read_evidence inspect_code inspect_image check_requirements check_conflicts calculate_fft_spacing generate_draft validate_citations ask_user".split()
 
 
-PROFILE = "actions-v5.3"
+PROFILE = "actions-v6"
 LEGACY = """训练任务只输出原生工具调用。上面关于提交完整章节的要求由本段更新。
 生成工具已自动整理要求、代码预期、原始观测、计算与缺项。不要重复抄写它们。
 generate_draft 只需通过 additions 提交一条简洁的「分析」及对应证据，已有分析足够时传 {}。
@@ -37,7 +37,15 @@ generate_draft 会自动写入要求、预期、实测原文、计算、缺项�
 生成、空参 validate_citations、必要时 ask_user 各自单独调用。校验返回 questions 时逐字合并提问。遇到参数或内容错误，删去错误增补，不要照抄失败动作。收到更新请重新核查。"""
 
 
-GUIDANCE = V51 + "\n避免重复检索和重复抄录事实，区分静态预期、当前记录和待补充项。"
+V53 = V51 + "\n避免重复检索和重复抄录事实，区分静态预期、当前记录和待补充项。"
+
+
+GUIDANCE = (
+    V53
+    + """
+工具边界说明：check_requirements 与 check_conflicts 已有自动抽取，默认分别传 {}。只有确实遗漏且能逐字定位到原始材料的额外要求才可用 additional，source_reference 仅接受已读取的 E 编号。不要将自己的扩写作为原始要求。
+分析只说明依据和推论；实际观察、数值与缺口会被自动引用，不要用自己的话复述实测现象。无需补写时 generate_draft 传 {}。不应重复搜索相同资料。"""
+)
 
 
 def contracts():
@@ -51,7 +59,14 @@ class Environment:
     def __init__(self, max_steps=24, timeout=60, weights=None, secret="", profile=None):
         if not 1 <= max_steps <= 100 or not 0 < timeout <= 600:
             raise ValueError("预算无效")
-        if profile not in (None, PROFILE, "actions-v5.2", "actions-v5", "actions-v5.1"):
+        if profile not in (
+            None,
+            PROFILE,
+            "actions-v5.3",
+            "actions-v5.2",
+            "actions-v5",
+            "actions-v5.1",
+        ):
             raise ValueError("未知提示版本")
         self.profile = profile
         self.limit = max_steps
@@ -116,10 +131,19 @@ class Environment:
         system = self.rt.state.messages[0]
         if self.profile == "actions-v5" and not system["content"].endswith(LEGACY):
             system["content"] += "\n" + LEGACY
-        elif self.profile in (PROFILE, "actions-v5.2", "actions-v5.1"):
+        elif self.profile in (PROFILE, "actions-v5.3", "actions-v5.2", "actions-v5.1"):
             _, sep, course = system["content"].partition("课程配置 ")
             system["content"] = (
-                (GUIDANCE if self.profile != "actions-v5.1" else V51) + "\n" + sep + course
+                (
+                    GUIDANCE
+                    if self.profile == PROFILE
+                    else V51
+                    if self.profile == "actions-v5.1"
+                    else V53
+                )
+                + "\n"
+                + sep
+                + course
             )
 
     @property

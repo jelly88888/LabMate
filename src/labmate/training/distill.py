@@ -87,7 +87,7 @@ def reason(r):
     if r["provider"] != "teacher":
         return "offline"
     if (
-        r.get("profile") not in (PROFILE, "actions-v5.2", "actions-v5.1")
+        r.get("profile") not in (PROFILE, "actions-v5.3", "actions-v5.2", "actions-v5.1")
         or r["model"] not in MODELS.values()
         or r["revision"] != r["model"]
         or len(r["usage"]) != r["step_count"]
@@ -99,7 +99,26 @@ def reason(r):
     return "candidate"
 
 
-def build(records, folder, reviews=None):
+def partition(families, prior_audit=None, prior_validation=(), courses=None):
+    """只在新族中补充验证样本，旧版已划分的训练族与验证族保持不变。"""
+    families = sorted(set(families), key=lambda x: sha([501, x]))
+    old = {x["family"] for x in prior_audit or [] if x["tier"] == "approved"}
+    held = set(prior_validation)
+    if not held <= old or not old <= set(families):
+        raise ValueError("旧有划分缺失或不一致")
+    n = max(1, len(families) // 5) if len(families) > 1 else 0
+    extra = [f for f in families if f not in old]
+    # 与旧版合并时优先覆盖尚未进入验证集的课程。哈希顺序打破平局。
+    if courses:
+        while len(held) < n and extra:
+            counts = Counter(courses[f] for f in held)
+            pick = min(extra, key=lambda f: counts[courses[f]])
+            held.add(pick)
+            extra.remove(pick)
+    return held | set(extra[: max(0, n - len(held))])
+
+
+def build(records, folder, reviews=None, baseline=None):
     """审核绑定不可变轨迹 hash。没有肯定审核的样本只作候选。"""
     manifest = check()
     reviews = {} if reviews is None else reviews
@@ -114,6 +133,7 @@ def build(records, folder, reviews=None):
     audit = []
     seen = set()
     by_provider = defaultdict(list)
+    by_model = defaultdict(list)
     # 先选择已复核样本，其次按分数、工具轮数与哈希打破平局。
     for r in records:
         replay(r)
@@ -127,6 +147,7 @@ def build(records, folder, reviews=None):
     )
     for r in records:
         by_provider[r["provider"]].append(r)
+        by_model[r["model"]].append(r)
         tag = reason(r)
         key = None
         if tag in ("candidate", "offline"):
@@ -149,6 +170,7 @@ def build(records, folder, reviews=None):
                 task=r["task_id"],
                 source=r["provider"],
                 model=r["model"],
+                profile=r.get("profile"),
                 family=r["source_group"],
                 tier=tag,
                 reason=r["reason"],
@@ -158,8 +180,19 @@ def build(records, folder, reviews=None):
                 fingerprint=key,
             )
         )
-    families = sorted({x["family"] for x in buckets["approved"]}, key=lambda x: sha([501, x]))
-    validation = set(families[: max(1, len(families) // 5)]) if len(families) > 1 else set()
+    old = []
+    held = []
+    if baseline:
+        from .expand import prior
+
+        old = prior(baseline)
+        held = json.loads((baseline / "manifest.json").read_text("utf8"))["validation_families"]
+        retained = {x["hash"] for x in audit if x["tier"] == "approved"}
+        if any(x["tier"] == "approved" and x["hash"] not in retained for x in old):
+            raise ValueError("缺少已复核基线样本")
+    visible = load("visible")
+    courses = {x["family"]: visible[x["task_id"]]["course"] for x in buckets["approved"]}
+    validation = partition(courses, old, held, courses if baseline else None)
     for x in buckets.pop("approved", []):
         buckets["validation" if x["family"] in validation else "train"].append(x)
     buckets["audit"] = audit
@@ -179,6 +212,25 @@ def build(records, folder, reviews=None):
         tiers=dict(Counter(a["tier"] for a in audit)),
         validation_families=sorted(validation),
         reviews=sha(reviews),
+        model_metrics={
+            m: dict(
+                **summary(rs),
+                calls=sum(len(r.get("usage", [])) for r in rs),
+                profiles=dict(Counter(str(r.get("profile")) for r in rs)),
+                approved=sum(x["tier"] == "approved" and x["model"] == m for x in audit),
+                tokens=sum(
+                    u["total_tokens"]
+                    for r in rs
+                    for u in r.get("usage", [])
+                    if u and "total_tokens" in u
+                ),
+            )
+            for m, rs in by_model.items()
+        },
+        split_families={
+            split: sorted({r["family"] for r in buckets[split]})
+            for split in ("train", "validation")
+        },
         metrics={p: summary(rs) for p, rs in by_provider.items()},
         total_tokens=sum(
             u["total_tokens"]
@@ -208,10 +260,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("inputs", type=Path, nargs="+")
     p.add_argument("--reviews", type=Path)
+    p.add_argument("--baseline", type=Path)
     a = p.parse_args()
     folder = Path(".labmate/distill") / uuid4().hex
     reviews = json.loads(a.reviews.read_text("utf8")) if a.reviews else {}
-    report = build(read(a.inputs), folder, reviews)
+    report = build(read(a.inputs), folder, reviews, a.baseline)
     print(folder, dump(report))
 
 

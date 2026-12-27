@@ -226,7 +226,8 @@
             "actions-v5",
             "actions-v5.1",
             "actions-v5.2",
-            "actions-v5.3"
+            "actions-v5.3",
+            "actions-v6"
           ],
           "type": "string"
         },
