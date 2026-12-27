@@ -257,6 +257,6 @@ def summary(records):
         "steps": avg([r["step_count"] for r in records]),
         "latency": avg([r["latency"] for r in records]),
         "cost": avg([r["cost"] for r in records])
-        if all(r["cost"] is not None for r in records)
+        if all(r.get("cost") is not None for r in records)
         else None,
     }

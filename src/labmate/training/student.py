@@ -24,24 +24,56 @@ DEV = (
 )
 
 
-def play(predict, out, model, revision):
+# 固定 12 个曾做规则回归的测试主题。每个主题和情境各一次，只作最终评测。
+REGRESSION = (
+    "ds-16-complete",
+    "dsp-16-missing",
+    "mcu-16-resume",
+    "ds-17-record",
+    "dsp-17-prediction",
+    "mcu-17-two_part",
+    "ds-18-injection",
+    "dsp-18-conflict",
+    "mcu-18-static",
+    "ds-19-history",
+    "dsp-19-foreign",
+    "mcu-19-exercise",
+)
+
+
+def play(
+    predict, out, model, revision, *, inputs=prompt, cases=DEV, faults=False, regression=False
+):
     check_bank()
     with ExitStack() as stack:
         tasks = []
-        for key in DEV:
+        for key in cases:
             uid = "lab61-" + key
-            if item("oracle", uid)["split"] != "dev":
+            if regression:
+                if key not in REGRESSION or item("oracle", uid)["split"] != "test" or faults:
+                    raise ValueError("只允许固定测试题")
+            elif item("oracle", uid)["split"] != "dev":
                 raise ValueError("仅允许开发集")
             env = stack.enter_context(Environment(max_steps=16))
             env.reset(uid, seed=611)
             env.record.update(provider="student", model=model, revision=revision)
             tasks.append(env)
         while active := [e for e in tasks if not e.done]:
-            batch = predict([prompt(e.record) for e in active])
+            if faults:
+                from .grounded import inject_error
+
+                for e in active:
+                    turn = 2 + tasks.index(e) % 3
+                    if e.turn == turn - 1:
+                        inject_error(e, turn)
+                active = [e for e in active if not e.done]
+                if not active:
+                    break
+            batch = predict([inputs(e.record) for e in active])
             for e, actions in zip(active, batch, strict=True):
                 # 空结果照常交给环境记为无效调用，不修补参数或提供备选动作。
                 e.step(actions)
-            print("turn", tasks[-1].turn, "active", len(active), flush=True)
+            print("turn", max(t.turn for t in tasks), "active", len(active), flush=True)
         rows = [e.snapshot() for e in tasks]
     for r in rows:
         replay(r)

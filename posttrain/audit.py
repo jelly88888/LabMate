@@ -48,8 +48,41 @@ def signature(value):
     ).hexdigest()
 
 
+def inspect_repair(row):
+    """错误历史只作条件。必须有失败回执，且只训练最后一次成功的纠正。"""
+    messages = row["messages"]
+    if (
+        row["source"] != "teacher"
+        or len(messages) < 6
+        or row["loss_mask"] != [0] * (len(messages) - 2) + [1, 0]
+        or [m["role"] for m in messages[-4:]] != ["assistant", "tool", "assistant", "tool"]
+    ):
+        raise ValueError("纠错监督范围错误")
+    before, failed, after, ok = messages[-4:]
+    for action, result in ((before, failed), (after, ok)):
+        if (
+            len(action["tool_calls"]) != 1
+            or result["tool_call_id"] != action["tool_calls"][0]["id"]
+        ):
+            raise ValueError("纠错回执错位")
+    if (
+        json.loads(failed["content"])["ok"] is not False
+        or json.loads(ok["content"])["ok"] is not True
+    ):
+        raise ValueError("需要真实失败和成功回执")
+    f = after["tool_calls"][0]["function"]
+    name = f["name"]
+    if name not in {"search_knowledge", "inspect_code"} or name not in {
+        t["function"]["name"] for t in row["tools"]
+    }:
+        raise ValueError("未知纠错目标")
+    return [name], [(signature(messages[:-2]), signature([name, json.loads(f["arguments"])]))]
+
+
 def inspect_segment(r):
     """最后一版草稿的每项引用必须由随后的真实校验工具确认。"""
+    if r.get("training_kind") == "repair":
+        return inspect_repair(r)
     names = {x["function"]["name"] for x in r["tools"]}
     actions = []
     pending = {}

@@ -27,8 +27,14 @@ def is_link(path):
 
 
 def plan(tasks, role, seed, temperature, tokens):
-    manifest = check()
-    oracle = load("oracle")
+    if tasks and all(k.startswith("lab61-") for k in tasks):
+        from .curriculum import check_bank, corpus
+
+        manifest = check_bank()
+        oracle = corpus()["oracle"]
+    else:
+        manifest = check()
+        oracle = load("oracle")
     if (
         not tasks
         or len(set(tasks)) != len(tasks)
@@ -50,9 +56,15 @@ def plan(tasks, role, seed, temperature, tokens):
 
 
 def collect(cfg, key):
+    role = next((k for k, v in MODELS.items() if v == cfg["model"]), None)
+    if role is None or not key:
+        raise ValueError("模型或密钥无效")
+    if cfg != plan(cfg["tasks"], role, cfg["seed"], cfg["temperature"], cfg["tokens"]):
+        raise ValueError("采集只允许当前版本训练题和锁定配置")
     root = Path(".labmate")
     quota = Quota(root, cfg["tokens"])
-    folder = root / "training" / ("batch-" + sha(cfg)[:16])
+    group = "teachers62" if cfg["tasks"][0].startswith("lab61-") else "training"
+    folder = root / group / ("batch-" + sha(cfg)[:16])
     if is_link(folder.parent) or is_link(folder):
         raise ValueError("拒绝链接")
     folder.mkdir(parents=True, exist_ok=True)

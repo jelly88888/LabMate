@@ -1,0 +1,181 @@
+{
+  "version": "0.6.2",
+  "teacher_stats": {
+    "deepseek-v4.1-flash-1017": {
+      "full": 10,
+      "full_approved": 3,
+      "full_hard": 3,
+      "full_rejected": 3,
+      "full_related_to_prior_validation": 1,
+      "new_rows": 15,
+      "repair": 16,
+      "repair_approved": 12,
+      "repair_hard": 2,
+      "repair_rejected": 2,
+      "tokens": 390139,
+      "requests": 79,
+      "local_before": 406828,
+      "local_after": 16689
+    },
+    "deepseek-v4.1-flash-1214": {
+      "new_rows": 3,
+      "repair": 9,
+      "repair_approved": 3,
+      "repair_duplicate": 1,
+      "repair_hard": 4,
+      "repair_related_to_prior_validation": 1,
+      "tokens": 38651,
+      "requests": 9,
+      "local_before": 56955,
+      "local_after": 18304
+    },
+    "kimi-k3.1-pro": {
+      "full": 12,
+      "full_approved": 8,
+      "full_hard": 3,
+      "full_rejected": 1,
+      "new_rows": 24,
+      "repair": 16,
+      "repair_approved": 15,
+      "repair_related_to_prior_validation": 1,
+      "tokens": 377538,
+      "requests": 89,
+      "local_before": 395054,
+      "local_after": 17516
+    },
+    "qwen4-max": {
+      "full": 8,
+      "full_approved": 6,
+      "full_hard": 1,
+      "full_rejected": 1,
+      "new_rows": 13,
+      "repair": 11,
+      "repair_approved": 6,
+      "repair_duplicate": 2,
+      "repair_hard": 1,
+      "repair_rejected": 2,
+      "tokens": 304881,
+      "requests": 61,
+      "local_before": 322424,
+      "local_after": 17543
+    }
+  },
+  "tokens": 1111209,
+  "bill": null,
+  "requests": 238,
+  "manifest": "1ce972d17979f9a2fe25dd8a48ecf69b8f3d91950e569656f4d49c21219ffacf",
+  "review_hash": "c3225f57cd04dcdd289cb7feb4c6f3eaa3f1e5a1578cdac531e2a29ffb931a1b",
+  "dataset": "0cca39b2af896f3b0aeac1b8f327128c4302e4cd8a0309eb1ccf7f1ea5162619",
+  "files": {
+    "audit": {
+      "rows": 151,
+      "sha256": "69feead4133258300ed04e2f04d8bc8cfc3030fb49cc4e8c66766cb8c73cd2b8"
+    },
+    "candidate": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hard": {
+      "rows": 29,
+      "sha256": "b8ae01f172e6f85d1e96197d7cc6667e0a36a67037bdd0b857f0d67df4a336e9"
+    },
+    "offline": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "train": {
+      "rows": 85,
+      "sha256": "d3afdf09477f01476c23205adbdd8535e426b7c986d6054adf638224ad49b3e2"
+    },
+    "validation": {
+      "rows": 6,
+      "sha256": "e549483786400aa7657a1c8ea4b882b82280c175d9a7f30bc8467ffdc371e98e"
+    }
+  },
+  "new_tasks": 52,
+  "new_families": 34,
+  "new_segments": {
+    "full": 19,
+    "repair": 36
+  },
+  "repairs": {
+    "wrong_type": 8,
+    "bad_query": 8,
+    "unknown_tool": 8,
+    "unknown_id": 12
+  },
+  "tokenizer": {
+    "mode": "audit",
+    "tokenizer": "Qwen/Qwen3.8-27B",
+    "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+    "seed": 601,
+    "limit": 12288,
+    "manifest": "1ce972d17979f9a2fe25dd8a48ecf69b8f3d91950e569656f4d49c21219ffacf",
+    "train": {
+      "samples": 85,
+      "tokens": 508129,
+      "longest": 8143,
+      "supervised": 25256
+    },
+    "validation": {
+      "samples": 6,
+      "tokens": 37764,
+      "longest": 7798,
+      "supervised": 2555
+    },
+    "meta": {
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "base_parameters": 27356728560,
+      "adapter_parameters": 39845888,
+      "projections": 256,
+      "device": "meta"
+    }
+  },
+  "supervision_audit": {
+    "splits": {
+      "train": {
+        "rows": 85,
+        "families": 50,
+        "tools": {
+          "list_materials": 49,
+          "search_knowledge": 91,
+          "read_evidence": 97,
+          "inspect_code": 56,
+          "check_requirements": 49,
+          "check_conflicts": 49,
+          "generate_draft": 49,
+          "validate_citations": 49,
+          "ask_user": 21,
+          "calculate_fft_spacing": 4,
+          "inspect_image": 4
+        },
+        "longest": 8143,
+        "tokens": 508129,
+        "supervised": 25256,
+        "distinct_contexts": 316,
+        "multiple_targets": 0
+      },
+      "validation": {
+        "rows": 6,
+        "families": 4,
+        "tools": {
+          "list_materials": 6,
+          "search_knowledge": 13,
+          "read_evidence": 13,
+          "check_requirements": 6,
+          "check_conflicts": 6,
+          "generate_draft": 6,
+          "validate_citations": 6,
+          "ask_user": 4,
+          "inspect_code": 1
+        },
+        "longest": 7798,
+        "tokens": 37764,
+        "supervised": 2555,
+        "distinct_contexts": 35,
+        "multiple_targets": 0
+      }
+    },
+    "shared_contexts": 0
+  }
+}
