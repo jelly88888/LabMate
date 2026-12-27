@@ -219,6 +219,24 @@
       "title": "Model",
       "type": "string"
     },
+    "profile": {
+      "anyOf": [
+        {
+          "enum": [
+            "actions-v5",
+            "actions-v5.1",
+            "actions-v5.2",
+            "actions-v5.3"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Profile"
+    },
     "revision": {
       "anyOf": [
         {

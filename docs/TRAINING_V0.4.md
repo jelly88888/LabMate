@@ -1,5 +1,17 @@
 # LabMate V0.4 实验手册
 
+## 百炼教师试跑
+
+主教师 deepseek-v4.1-flash-1214，辅助对照 qwen4-max。kimi-k3.1-pro 和 deepseek-v4.1-flash-1017 仅作候选，不自动切换。使用北京兼容端点，关闭思考模式和自动重试。该专用入口只接受 train 合成题，默认预览。
+
+```powershell
+uv run --frozen python -m labmate.training.bailian
+uv run --frozen python -m labmate.training.bailian --confirm-free-only
+uv run --frozen python -m labmate.training.bailian --role secondary --confirm-free-only
+```
+
+后两条会真实发送固定合成题与工具反馈。请先在百炼确认对应模型的可用余额和「免费额度用完即停」，再在本机终端隐藏输入新密钥，或使用当前进程 DASHSCOPE_API_KEY。不要把密钥直接写进命令。单次默认预留上限 10 万 Token，可用 --tokens 下调；每个模型本入口累计上限 100 万。失败和无 usage 时保留预占。预估与实际计费可能不同，本地账本 .labmate/teacher_usage.sqlite3 不含其他端调用，也无法核验账号免费额度、授权范围和到期日。正式用于蒸馏前须核实阿里云服务与对应模型的输出训练许可。
+
 本轮的交付单位是可重放的工具交互。没有训练权重，也没有外发课程材料。首次执行 uv sync --locked 安装依赖。Windows 双击 Train-Smoke.bat 可在已安装环境中离线完成检查、DSP13 更正和四路组采样。下列命令均在仓库根目录执行。
 
 ```powershell

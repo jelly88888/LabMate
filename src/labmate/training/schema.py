@@ -54,6 +54,7 @@ class Episode(Strict):
     timeout: float = Field(gt=0, le=600)
     provider: Literal["manual", "mock", "rules", "teacher", "student"]
     model: str
+    profile: Literal["actions-v5", "actions-v5.1", "actions-v5.2", "actions-v5.3"] | None = None
     revision: str | None
     errors: list[str]
     fallback: None

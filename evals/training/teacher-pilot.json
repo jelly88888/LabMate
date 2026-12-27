@@ -1,0 +1,73 @@
+{
+  "courses": {
+    "ds": 6,
+    "dsp": 7,
+    "mcu": 9
+  },
+  "dataset": "dc8293c352abfe73be0fdca503b7ac53566f1154a4b240a849dc181052459aa0",
+  "files": {
+    "audit": {
+      "rows": 22,
+      "sha256": "91ac4c6fd8e6ee4402b3655cef7e5ea08cf35bf7189719631c3068133ee4c0b8"
+    },
+    "candidate": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hard": {
+      "rows": 12,
+      "sha256": "c0ce02292d953944c359a61f9e82a11adb01c2b91bdd8fe94abf26fa533544a9"
+    },
+    "offline": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "train": {
+      "rows": 9,
+      "sha256": "533f381012fb4bcc7807567ff57e6424c1f347b249ca77cec38b57f324f08af0"
+    },
+    "validation": {
+      "rows": 1,
+      "sha256": "5e3c6f88c0f66e2f5046e3d8255ecf648db38c8d28dc12bd652a9b360dff01cb"
+    }
+  },
+  "metrics": {
+    "teacher": {
+      "argument_accuracy": 0.937289,
+      "clarification_recall": 0.818182,
+      "cost": null,
+      "count": 22,
+      "coverage": 0.5,
+      "evidence_valid": 0.82197,
+      "latency": 9.893987,
+      "passed": 11,
+      "recovery": 0.5,
+      "reward": 0.515155,
+      "steps": 7,
+      "success": 0.5,
+      "tool_selection": 0.938384,
+      "violation": 0.363636
+    }
+  },
+  "reviews": "6a693a76faf0d805c83453f93b58f091b303d401818153f3739b8a5919046e7f",
+  "schema": "labmate.sft.v1",
+  "tasks": 17,
+  "tiers": {
+    "approved": 10,
+    "hard": 12
+  },
+  "total_tokens": 841782,
+  "validation_families": [
+    "mcu-button"
+  ],
+  "requests": 154,
+  "model": "deepseek-v4.1-flash-1214",
+  "scope": "合成训练集试点，含重复题。仅计入三个批次已保存的完整轨迹。",
+  "accounting": {
+    "prior_episode_tokens": 50410,
+    "batch_known_tokens": 841782,
+    "interrupted_or_reserved": 50853,
+    "ledger": 943045,
+    "billing": null
+  }
+}

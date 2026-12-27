@@ -10,7 +10,7 @@ from time import perf_counter
 from ..bench import inject, mock_provider
 from ..providers.multimodal import MultiProvider
 from .data import check, dump, sha
-from .env import Environment
+from .env import PROFILE, Environment
 
 
 def rollout(
@@ -24,6 +24,7 @@ def rollout(
     revision=None,
     timeout=60,
     weights=None,
+    bailian=None,
 ):
     live = provider in {"teacher", "student"}
     if provider not in {"teacher", "student", "rules", "mock"}:
@@ -31,9 +32,10 @@ def rollout(
     if live and not (
         confirmed
         and settings
-        and settings.budget
-        and settings.input_price
-        and settings.output_price
+        and (
+            (settings.budget and settings.input_price and settings.output_price)
+            or (provider == "teacher" and bailian is not None)
+        )
         and revision
     ):
         raise PermissionError("需要合成材料授权、价格、模型版本与正预算")
@@ -47,11 +49,22 @@ def rollout(
         ):
             raise ValueError("非法模型标识")
         cfg = settings.model_copy(update={"temperature": temperature})
-        p = MultiProvider(cfg, confirmed=True)
+        if bailian is not None:
+            from .bailian import Quota, Teacher
+
+            if type(bailian) is not Quota or cfg.model != revision:
+                raise PermissionError("百炼配置不匹配")
+            p = Teacher(cfg, bailian)
+        else:
+            p = MultiProvider(cfg, confirmed=True)
     rng = random.Random(seed)
     start = perf_counter()
     with Environment(
-        max_steps, timeout, weights, settings.api_key.get_secret_value() if live else ""
+        max_steps,
+        timeout,
+        weights,
+        settings.api_key.get_secret_value() if live else "",
+        profile=PROFILE if bailian else None,
     ) as env:
         obs, _ = env.reset(uid, seed)
         env.record.update(
@@ -139,14 +152,20 @@ def replay(r):
         or r["dataset"] != check()["checksum"]
     ):
         raise ValueError("轨迹校验失败")
+    if r.get("reason") in {"completed", "waiting_for_user"} and not r["steps"]:
+        raise ValueError("空轨迹")
     if len(r["steps"]) != r["step_count"]:
         raise ValueError("轮数不符")
     if r["reason"] in {"provider_error", "timeout"} and (
         not r["truncated"] or r["score"]["passed"] or r["score"]["reward"] != 0
     ):
         raise ValueError("失败轨迹标识矛盾")
-    with Environment(r["max_steps"], r["timeout"], r["score"]["weights"]) as env:
+    with Environment(
+        r["max_steps"], r["timeout"], r["score"]["weights"], profile=r.get("profile")
+    ) as env:
         env.restore(r)
+        if not env.done and r["reason"] not in {"provider_error", "timeout"}:
+            raise ValueError("轨迹未结束")
         for key in ("source_group", "scenario", "split", "tools", "input", "contracts"):
             if env.record[key] != r[key]:
                 raise ValueError("元数据不一致 " + key)

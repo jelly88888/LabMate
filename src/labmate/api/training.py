@@ -15,12 +15,16 @@ def mount_training(app, tasks):
         if not root.is_dir() or is_link(root):
             return []
         rows = []
-        for folder in sorted(root.iterdir(), key=lambda p: p.name):
-            if (
-                not re.fullmatch("[0-9a-f]{32}", folder.name)
-                or is_link(folder)
-                or not folder.is_dir()
-            ):
+        folders = []
+        for entry in root.iterdir():
+            if is_link(entry) or not entry.is_dir():
+                continue
+            if re.fullmatch("batch-[0-9a-f]{16}", entry.name):
+                folders.extend(x for x in entry.iterdir() if re.fullmatch("[0-9]{3}", x.name))
+            elif re.fullmatch("[a-f0-9]{32}", entry.name):
+                folders.append(entry)
+        for folder in folders:
+            if is_link(folder) or not folder.is_dir():
                 continue
             file = ordinary(folder / "episodes.jsonl")
             if not file.is_file():

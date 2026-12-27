@@ -1,5 +1,20 @@
 # LabMate 架构
 
+## 教师轨迹生产
+
+```mermaid
+flowchart LR
+  Train[已核验的 train 合成题] --> Plan[批次计划和本地账本]
+  Plan --> Provider[原生工具调用]
+  Provider <--> Env[隔离交互环境]
+  Env --> Record[逐题 JSONL]
+  Record --> Replay[重放和独立判分]
+  Replay --> Hard[难例和排除索引]
+  Replay --> Gate[去重和内容复核]
+  Gate --> Split[按来源族分割]
+  Split --> Mask[助手动作监督]
+```
+
 ## V0.4 训练与业务的边界
 
 ```mermaid

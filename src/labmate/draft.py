@@ -1,6 +1,7 @@
 """生成可回查的实验报告草稿，原始记录和模型分析分别呈现。"""
 
 import re
+from contextvars import ContextVar
 from typing import Literal
 
 from pydantic import Field
@@ -9,6 +10,31 @@ from .analysis import DYNAMIC, REFERENCES, fft_facts, local, observation
 from .models import Schema, Text
 from .registry import ToolError
 from .storage import plain
+
+# 旧版回放必须复现当时的误拒，不能重写历史成绩。
+claim_profile = ContextVar("claim_profile", default=None)
+
+
+def claims_observation(text, pattern):
+    if claim_profile.get() not in ("actions-v5", "actions-v5.1", "actions-v5.2"):
+        text = re.sub(
+            r"(不能据此|不足以|无法)(认定|证明|确认)板上(持续闪烁|正常闪烁)|仍待本次实测记录补充",
+            "",
+            text,
+        )
+    if claim_profile.get() not in ("actions-v5", "actions-v5.1"):
+        # 仅排除局部否定或明确的证据请求，后续肯定句仍须独立检查。
+        text = re.sub(
+            r"(?:不能|无法|不足以|不可)(?:据此)?(?:证实|确认|认定|证明|判定|说明|推出)"
+            r"\s*(?:程序已实现|已实现|LED|灯|程序|已|\s)*(?:实际)?(?:正常闪烁|持续闪烁|已经闪烁|实际运行正常)"
+            r"|(?:请|应|需|需要|尚需)?补充(?:本次|板上|\s)*(?:实测|实际运行)(?:记录|证据|结果)"
+            r"|(?:而非|并非|不属于|不是|不能替代)(?:本次|板上|\s)*实测(?:记录|结果)?"
+            r"|不能据此认定[^，。；]{0,14}已实测",
+            "",
+            text,
+            flags=re.I,
+        )
+    return re.search(pattern, text)
 
 
 class Sentence(Schema):
@@ -34,7 +60,7 @@ def validate(s, lines):
             raise ToolError("current_observation_required")
         if (
             kind == "分析"
-            and re.search(r"正常闪烁|持续闪烁|已经闪烁|实测显示|实际运行正常", text)
+            and claims_observation(text, r"正常闪烁|持续闪烁|已经闪烁|实测显示|实际运行正常")
             and not any(observation(s, e) and text in e.content for e in evs)
         ):
             raise ToolError("unsupported_observation")
@@ -81,6 +107,74 @@ def layout(s, course):
         if len(set(titles)) >= 2:
             return list(dict.fromkeys(titles))
     return course.sections
+
+
+def supported_numbers(text, evidence):
+    """只认逐字量值。DSP 采样率可从明确的源码赋值推导 Hz，不能挪作频率间隔。"""
+    sources = [re.sub(r"\s+", "", e.content) for e in evidence]
+    for match in re.finditer(
+        r"(?<![\d.+-])([-+]?\d+(?:\.\d+)?)\s*([kMGmµμ]?Hz|[mµμ]?s\b|m?V\b|dB|%|毫秒|秒|点|次|度)",
+        text,
+    ):
+        number, unit = match.groups()
+        pattern = r"(?<![\d.+-])" + re.escape(number + unit)
+        if any(re.search(pattern, src) for src in sources):
+            continue
+        if unit == "Hz" and re.search(
+            r"(?:\bfs|采样率|采样频率)\s*(?:为|是|=|：|:)?\s*$", text[: match.start()], re.I
+        ):
+            rates = set()
+            for e in evidence:
+                if (
+                    e.source_type == "source_code"
+                    and e.course_id == "dsp"
+                    and not e.metadata.get("needs_review")
+                ):
+                    code = re.sub(r"(?m)(%|//).*", "", e.content)
+                    rates.update(
+                        re.findall(
+                            r"(?im)(?:^|;)\s*(?:fs|sample_rate)\s*=\s*(\d+(?:\.\d+)?)\s*(?=;|$)",
+                            code,
+                        )
+                    )
+            if rates == {number}:
+                continue
+        if claim_profile.get() not in ("actions-v5", "actions-v5.1") and not number.startswith(
+            ("+", "-")
+        ):
+            code = [
+                e
+                for e in evidence
+                if e.source_type == "source_code" and not e.metadata.get("needs_review")
+            ]
+            prefix = text[: match.start()]
+            if unit == "ms" and re.search(r"(?:延时|每次间隔|每)\s*$", prefix):
+                if any(
+                    e.course_id == "mcu"
+                    and re.search(
+                        r"\b(?:HAL_Delay|delay_ms)\s*\(\s*" + re.escape(number) + r"\s*\)",
+                        re.sub(r"/\*.*?\*/|//[^\n]*", "", e.content, flags=re.S),
+                    )
+                    for e in code
+                ):
+                    continue
+            if (
+                unit == "点"
+                and number.isdigit()
+                and code
+                and all(e.course_id == "dsp" for e in code)
+            ):
+                facts = fft_facts(code)
+                if re.search(
+                    r"FFT\s*(?:按|使用|采用|点数为|点数=)?(?:全长)?\s*$", prefix, re.I
+                ) and facts["fft_points"] == int(number):
+                    continue
+                if re.search(r"(?:显示|绘制|绘图|时域)(?:前|取前|仅显示前)\s*$", prefix) and facts[
+                    "display"
+                ] == int(number):
+                    continue
+        return False
+    return True
 
 
 def draft(s, course, extras):
@@ -172,15 +266,11 @@ def draft(s, course, extras):
                 )
     # 模型新增的量值必须在所引片段找到同一数值与单位。无依据时只需重写该章节。
     for item in extras:
-        sources = "\n".join(s.evidence[k].content for k in item.evidence_ids if k in s.evidence)
-        for value in re.findall(
-            r"(?<![\d.])[-+]?\d+(?:\.\d+)?\s*(?:[kMGmµμ]?Hz|[mµμ]?s\b|m?V\b|dB|%|秒|毫秒|点|次|度)",
-            item.text,
-        ):
-            if not re.search(
-                r"(?<![\d.])" + re.escape(re.sub(r"\s+", "", value)), re.sub(r"\s+", "", sources)
-            ):
-                raise ToolError("unsupported_number:" + item.section)
+        refs = [s.evidence[k] for k in item.evidence_ids if k in s.evidence]
+        if not supported_numbers(item.text, refs):
+            raise ToolError(
+                "unsupported_number:" + item.section + "，仅保留引文原量值或删除无依据的量值"
+            )
         lines.append(item.model_dump())
     if not lines and s.evidence:
         add("目的|原理", "待确认", "当前材料不足，无法核实实验结果。", [next(iter(s.evidence))])

@@ -1,6 +1,8 @@
-# LabMate V0.4 · A Multimodal Personal Academic Agent
+# LabMate V0.5 · 多模态学习智能体与教师轨迹蒸馏
 
-从实际实验工具交互中生成可审计轨迹。V0.4 实现训练环境、独立评分、回放、组采样与 SFT 格式导出。尚未蒸馏教师模型或训练 Qwen 权重。
+[教师采集与质量控制](docs/DISTILL_V0.5.md) · [真实试点指标](evals/training/teacher-pilot.json)
+
+在 17 道训练集合成题上采集了 22 条完整的 DeepSeek 工具交互轨迹。10 条通过筛选与内容复核，按来源族拆成 9 条训练和 1 条内部验证。含同题迭代，不代表盲测表现。
 
 **[V0.4 实验与面试手册](docs/TRAINING_V0.4.md)** · [轨迹契约](evals/training/episode.schema.json) · [评分结果](evals/training/results.json) · [架构图](ARCHITECTURE.md) · [工作台学习指南](docs/LEARNING_GUIDE_V0.3.md)
 

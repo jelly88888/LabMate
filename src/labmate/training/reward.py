@@ -4,6 +4,7 @@ import math
 import re
 from pathlib import Path
 
+from ..draft import claims_observation, supported_numbers
 from .data import load
 
 DEFAULT = {"task": 0.4, "evidence": 0.3, "tool": 0.15, "efficiency": 0.15}
@@ -39,11 +40,8 @@ def verify(uid, s, done, weights=None):
         text = line["text"]
         if line["kind"] == "分析":
             # 额外数值需直接出现于引用材料。无法自动证明的自由推理只作为人工复核候选。
-            for value in re.findall(
-                r"(?<![\w.])[-+]?\d+(?:\.\d+)?\s*(?:[kKm]?Hz|ms|V|秒|点|%)", text
-            ):
-                if not any(value.replace(" ", "") in e.content.replace(" ", "") for e in ev):
-                    violations.append("unsupported_quantity")
+            if not supported_numbers(text, ev):
+                violations.append("unsupported_quantity")
         if line["kind"] == "本次记录" and not any(
             e.source_type in {"experiment_result", "user_statement"}
             and e.experiment_id == s.experiment_id
@@ -55,7 +53,7 @@ def verify(uid, s, done, weights=None):
             continue
         if (
             line["kind"] in {"分析", "本次记录", "图像分析"}
-            and re.search("实测|观察到|正常闪烁|持续闪烁|实验成功|实际运行", text)
+            and claims_observation(text, "实测|观察到|正常闪烁|持续闪烁|实验成功|实际运行")
             and not any(
                 text in e.content and e.source_type in {"experiment_result", "user_statement"}
                 for e in ev
