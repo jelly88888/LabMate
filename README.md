@@ -1,4 +1,8 @@
-# LabMate V0.5 · 多模态学习智能体与教师轨迹蒸馏
+# LabMate V0.6 开发版 · 多模态学习智能体与教师轨迹蒸馏
+
+[V0.6 离线训练指南](docs/SFT_V0.6.md) · [分词与结构检查](evals/training/qwen-audit.json) · [微型 LoRA 更新记录](evals/training/tiny-lora.json)
+
+已用 Qwen3.8-27B 的固定分词器和聊天模板核对监督位置。CPU 上用规则样本对随机微型模型进行了两次独立的 8 步 LoRA 验证，复载后损失一致。27B 权重训练尚未执行。
 
 [教师采集与质量控制](docs/DISTILL_V0.5.md) · [真实试点指标](evals/training/teacher-pilot.json)
 

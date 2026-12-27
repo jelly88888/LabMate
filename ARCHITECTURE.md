@@ -15,6 +15,10 @@ flowchart LR
   Split --> Mask[助手动作监督]
 ```
 
+## 独立的 SFT 进程
+
+主应用只负责导出。训练进程读取本地清单、摘要、审核索引和分组 JSONL。data.py 对助手区间做 token 级校验，run.py 只在监督位置计算因果损失。audit 只使用模板和 meta 张量，smoke 只接受规则或模拟样本，lora 与 qlora 只接受复核通过的教师分组和本地权重。训练进程没有使用教师 API 的入口。训练产物保存在 .labmate/sft，不进入工作台分发包。
+
 ## V0.4 训练与业务的边界
 
 ```mermaid
