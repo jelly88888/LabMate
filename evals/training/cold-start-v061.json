@@ -1,0 +1,503 @@
+{
+  "version": "0.6.1",
+  "quality": {
+    "counts": {
+      "dev_eligible": 72,
+      "test_eligible": 144,
+      "train_eligible": 504
+    },
+    "dataset": "0cca39b2af896f3b0aeac1b8f327128c4302e4cd8a0309eb1ccf7f1ea5162619",
+    "families": {
+      "dev": 6,
+      "test": 12,
+      "train": 42
+    },
+    "files": {
+      "audit": "f318ad12454b8333917e17b6ed14302aca0e53b2eacfff61ce294b43a31d90b4",
+      "dev": "7ff58dcf62459ca91ac25e90f102c79ef0b24a805802fd4f044af3f2d323ee09",
+      "train": "bc31b72ea08f130d9edbb867b5d7a24f6dac8b17df0092552a2b4e856696db42"
+    },
+    "near": [],
+    "rows": {
+      "dev": 78,
+      "train": 546
+    },
+    "source": "rules",
+    "version": "lab61.1"
+  },
+  "audit": {
+    "model": "Qwen/Qwen3.8-27B",
+    "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+    "rules": {
+      "splits": {
+        "train": {
+          "rows": 546,
+          "families": 42,
+          "tools": {
+            "list_materials": 546,
+            "search_knowledge": 546,
+            "read_evidence": 966,
+            "inspect_code": 420,
+            "check_requirements": 546,
+            "check_conflicts": 546,
+            "generate_draft": 546,
+            "validate_citations": 546,
+            "ask_user": 252
+          },
+          "longest": 7092,
+          "tokens": 3313047,
+          "supervised": 186246,
+          "distinct_contexts": 3954,
+          "multiple_targets": 0,
+          "masked": 120,
+          "sha256": "f6ef450a8b4701ccbde6c24882165b8f9d219d98858d611728fc4b8a3ce22b67"
+        },
+        "dev": {
+          "rows": 78,
+          "families": 6,
+          "tools": {
+            "list_materials": 78,
+            "search_knowledge": 78,
+            "read_evidence": 138,
+            "inspect_code": 60,
+            "check_requirements": 78,
+            "check_conflicts": 78,
+            "generate_draft": 78,
+            "validate_citations": 78,
+            "ask_user": 36
+          },
+          "longest": 6995,
+          "tokens": 473289,
+          "supervised": 26628,
+          "distinct_contexts": 570,
+          "multiple_targets": 0,
+          "masked": 18,
+          "sha256": "bf456d44748071ba2e4033eaf707cbf12c06c41568ac491efc029a2a742f4478"
+        }
+      },
+      "shared_contexts": 6
+    },
+    "rules_manifest": "cd5c86059994a97db38cfdfd14cbf796d0adcab49d68db1e137c4824b00e7f32",
+    "teacher": {
+      "splits": {
+        "train": {
+          "rows": 30,
+          "families": 16,
+          "tools": {
+            "list_materials": 30,
+            "search_knowledge": 47,
+            "read_evidence": 61,
+            "inspect_code": 24,
+            "check_requirements": 30,
+            "check_conflicts": 30,
+            "generate_draft": 30,
+            "validate_citations": 30,
+            "ask_user": 12,
+            "calculate_fft_spacing": 4,
+            "inspect_image": 4
+          },
+          "longest": 8143,
+          "tokens": 213462,
+          "supervised": 14932,
+          "distinct_contexts": 173,
+          "multiple_targets": 0
+        },
+        "validation": {
+          "rows": 6,
+          "families": 4,
+          "tools": {
+            "list_materials": 6,
+            "search_knowledge": 13,
+            "read_evidence": 13,
+            "check_requirements": 6,
+            "check_conflicts": 6,
+            "generate_draft": 6,
+            "validate_citations": 6,
+            "ask_user": 4,
+            "inspect_code": 1
+          },
+          "longest": 7798,
+          "tokens": 37764,
+          "supervised": 2555,
+          "distinct_contexts": 35,
+          "multiple_targets": 0
+        }
+      },
+      "shared_contexts": 0
+    },
+    "teacher_manifest": "723d834c9ce16f5adf0e1ecb937f8031246b69870a86cf2119131c1aba5d0078"
+  },
+  "cold_runs": [
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "seed": 611,
+      "source": "rules",
+      "epochs": 1,
+      "train": 48,
+      "dev": 16,
+      "manifest": "c2b12ba32d0c9b699cb6157f44b4349d8721a92030e36143ff6c20793c9d39b9",
+      "trainable": 165888,
+      "dev_before": 1.1741187322299218,
+      "dev_after": 0.3232759528086337,
+      "supervised": 2013,
+      "tokens": 14409,
+      "delta": 0.019887298345565796,
+      "reload_loss": 0.1796223372220993,
+      "reference_loss": 0.1796223372220993,
+      "updates": 48,
+      "adapter_sha256": "17be63f4f5f6cd7598f081c6b25acb628da79c0ae63011d9380646fda4895e21",
+      "decode": {
+        "base": {
+          "parsed": 0,
+          "selected": 0,
+          "exact": 0,
+          "count": 16,
+          "exact_by_first_tool": {}
+        },
+        "sft": {
+          "parsed": 15,
+          "selected": 1,
+          "exact": 1,
+          "count": 16,
+          "exact_by_first_tool": {
+            "validate_citations": 1
+          }
+        }
+      },
+      "train_families": 30,
+      "train_tasks": 45,
+      "dev_families": 6,
+      "dev_tasks": 14
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "seed": 611,
+      "source": "rules",
+      "epochs": 2,
+      "train": 128,
+      "dev": 16,
+      "manifest": "b73539c826c77a4aeeb01c03ac3dbc37a9a3c3a71919972b7608592b907be8f1",
+      "trainable": 165888,
+      "dev_before": 1.1741187322299218,
+      "dev_after": 0.07783568717529966,
+      "supervised": 5328,
+      "tokens": 38031,
+      "delta": 0.04862438142299652,
+      "reload_loss": 0.0025066041853278875,
+      "reference_loss": 0.0025066041853278875,
+      "updates": 256,
+      "adapter_sha256": "1771af76b22e17ccaf88ece0eefd2dd13d1643787d41e3f1b3fc7f821a5f84bd",
+      "decode": {
+        "base": {
+          "parsed": 0,
+          "selected": 0,
+          "exact": 0,
+          "count": 16,
+          "exact_by_first_tool": {}
+        },
+        "sft": {
+          "parsed": 15,
+          "selected": 14,
+          "exact": 13,
+          "count": 16,
+          "exact_by_first_tool": {
+            "list_materials": 2,
+            "search_knowledge": 1,
+            "check_requirements": 2,
+            "check_conflicts": 2,
+            "generate_draft": 2,
+            "validate_citations": 2,
+            "ask_user": 2
+          }
+        }
+      },
+      "train_families": 42,
+      "train_tasks": 117,
+      "dev_families": 6,
+      "dev_tasks": 14
+    }
+  ],
+  "closed_loop_dev": [
+    {
+      "errors": 5,
+      "passed": false,
+      "reason": "failed",
+      "reward": 0,
+      "steps": 8,
+      "task": "lab61-ds-14-complete",
+      "actions": [
+        [
+          "list_materials"
+        ],
+        [
+          "search_knowledge"
+        ],
+        [
+          "read_evidence"
+        ],
+        [
+          "inspect_code"
+        ],
+        [
+          "check_conflicts"
+        ],
+        [
+          "generate_draft"
+        ],
+        [
+          "check_requirements_and_conflicts_first"
+        ],
+        [
+          "validate_citations"
+        ]
+      ],
+      "tool_failures": {
+        "inspect_code": 1,
+        "generate_draft": 1,
+        "check_requirements_and_conflicts_first": 1,
+        "validate_citations": 1
+      }
+    },
+    {
+      "errors": 3,
+      "passed": false,
+      "reason": "failed",
+      "reward": 0,
+      "steps": 4,
+      "task": "lab61-ds-15-missing",
+      "actions": [
+        [
+          "list_materials"
+        ],
+        [
+          "invalid_action"
+        ],
+        [
+          "invalid_action"
+        ],
+        [
+          "invalid_action"
+        ]
+      ],
+      "tool_failures": {
+        "invalid_action": 3
+      }
+    },
+    {
+      "errors": 3,
+      "passed": false,
+      "reason": "failed",
+      "reward": 0,
+      "steps": 4,
+      "task": "lab61-dsp-14-static",
+      "actions": [
+        [
+          "list_materials"
+        ],
+        [
+          "invalid_action"
+        ],
+        [
+          "invalid_action"
+        ],
+        [
+          "invalid_action"
+        ]
+      ],
+      "tool_failures": {
+        "invalid_action": 3
+      }
+    },
+    {
+      "errors": 4,
+      "passed": false,
+      "reason": "failed",
+      "reward": 0,
+      "steps": 8,
+      "task": "lab61-dsp-15-conflict",
+      "actions": [
+        [
+          "list_materials"
+        ],
+        [
+          "search_knowledge"
+        ],
+        [
+          "read_evidence"
+        ],
+        [
+          "inspect_code"
+        ],
+        [
+          "check_conflicts"
+        ],
+        [
+          "check_conflicts"
+        ],
+        [
+          "generate_draft"
+        ],
+        [
+          "validate_citations"
+        ]
+      ],
+      "tool_failures": {
+        "inspect_code": 1,
+        "generate_draft": 1,
+        "validate_citations": 1
+      }
+    },
+    {
+      "errors": 3,
+      "passed": false,
+      "reason": "failed",
+      "reward": 0,
+      "steps": 4,
+      "task": "lab61-mcu-14-prediction",
+      "actions": [
+        [
+          "list_materials"
+        ],
+        [
+          "invalid_action"
+        ],
+        [
+          "invalid_action"
+        ],
+        [
+          "invalid_action"
+        ]
+      ],
+      "tool_failures": {
+        "invalid_action": 3
+      }
+    },
+    {
+      "errors": 3,
+      "passed": false,
+      "reason": "failed",
+      "reward": 0,
+      "steps": 12,
+      "task": "lab61-mcu-15-resume",
+      "actions": [
+        [
+          "list_materials"
+        ],
+        [
+          "search_knowledge"
+        ],
+        [
+          "read_evidence"
+        ],
+        [
+          "check_requirements"
+        ],
+        [
+          "check_conflicts"
+        ],
+        [
+          "generate_draft"
+        ],
+        [
+          "validate_citations"
+        ],
+        [
+          "ask_user"
+        ],
+        [
+          "list_materials"
+        ],
+        [
+          "invalid_action"
+        ],
+        [
+          "invalid_action"
+        ],
+        [
+          "invalid_action"
+        ]
+      ],
+      "tool_failures": {
+        "invalid_action": 3
+      }
+    }
+  ],
+  "closed_loop_passed": 0,
+  "closed_loop_adapter": "1771af76b22e17ccaf88ece0eefd2dd13d1643787d41e3f1b3fc7f821a5f84bd",
+  "curriculum_order": {
+    "phases": {
+      "dev": {
+        "1": 342,
+        "2": 108,
+        "3": 66,
+        "4": 36
+      },
+      "train": {
+        "1": 2396,
+        "2": 756,
+        "3": 462,
+        "4": 252
+      }
+    },
+    "hashes": {
+      "dev": "ec3221d7a67ff63ca319eeae40676fe6a4e5faec1b79a9b50728e2e072ae43fe",
+      "train": "b4c3ec3ac09b03d13b483ec828b1cd501bccec32616aa73fcd47aa0a2537f9fd"
+    },
+    "token_audit": {
+      "sequence": {
+        "train": {
+          "rows": 3866,
+          "max_tokens": 528,
+          "max_target": 163,
+          "supervised": 148310,
+          "over196": 0
+        },
+        "dev": {
+          "rows": 552,
+          "max_tokens": 515,
+          "max_target": 162,
+          "supervised": 21129,
+          "over196": 0
+        }
+      },
+      "cold": {
+        "train": {
+          "rows": 128,
+          "max_tokens": 517,
+          "max_target": 161,
+          "supervised": 5328,
+          "over196": 0
+        },
+        "dev": {
+          "rows": 16,
+          "max_tokens": 383,
+          "max_target": 107,
+          "supervised": 598,
+          "over196": 0
+        }
+      }
+    }
+  },
+  "stage_smoke": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "seed": 611,
+    "source": "rules",
+    "epochs": 1,
+    "train": 4,
+    "dev": 4,
+    "manifest": "0f6851eaf889f6cfcc07cfcb9a1a1e9ec664ba10e4d6fb3c595ff01b6e33f549",
+    "trainable": 165888,
+    "staged": true,
+    "dev_before": 0.8406421832389233,
+    "dev_after": 0.6653611014026621,
+    "supervised": 245,
+    "tokens": 1261,
+    "delta": 0.002005457179620862,
+    "reload_loss": 1.5322647094726562,
+    "reference_loss": 1.5322647094726562,
+    "updates": 4
+  }
+}

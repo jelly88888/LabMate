@@ -26,6 +26,8 @@ def classify(text, recorded=False, model_label=None):
             r"还没|未(?:能|提供|进行|实测|观察|验证|运行|确认)|没有(?:运行结果|运行记录|实测结果|做|实测|观察|记录|结果|验证)|没测",
         ),
         ("instruction", r"要求|请|帮我|想观察|需要|打算|计划|必须|希望|顺便|补充.{0,6}要求"),
+        # “答案：检查…是否…”给出核查条件，保留明确疑问句与未验证表述的优先级。
+        ("exercise", r"^答案[：:]\s*(?:检查|核对|判断|确认)[^？?。]*是否[^？?。]+[。]?$"),
         ("question", r"是否|[吗么呢？?]|为什么|如何|能否|可否"),
         ("expectation", r"理论|预计|应(?:该|当)|预期|应每|将会|按理"),
         ("hypothesis", r"也许|可能|猜|假设|如果|推测|大概|好像"),
@@ -57,6 +59,8 @@ def parse(text, revision):
         text,
     )
     kind = "answer" if intent in {"exercise", "observation"} else "clarify"
+    # “本次实测：电平保持高”“计数增加一次”是观测描述，不能按编辑命令处理。
+    measurement = intent == "observation" and re.match(r"^(?:本次)?实测[：:]", text)
     for action, pattern in [
         ("new", "新建任务|另开任务|开始新实验"),
         ("replace", "更换|替换"),
@@ -65,6 +69,8 @@ def parse(text, revision):
         ("scope", "不需要修改|只改|只修改|不变|别改|不要修改|放在|放到|调整|深入|详细|保持"),
         ("add", r"追加|顺便|增加|还要|还需|补充要求|也做|再加|另请"),
     ]:
+        if measurement and action in ("add", "scope"):
+            continue
         if re.search(pattern, text):
             kind = action
             break

@@ -14,7 +14,7 @@ from ..draft import claim_profile
 from ..journal import restore
 from ..models import Status, ToolCall
 from ..session import Session
-from .data import dump, load, sha
+from .data import case, dump, sha
 from .reward import verify
 
 NAMES = "list_materials search_knowledge read_evidence inspect_code inspect_image check_requirements check_conflicts calculate_fft_spacing generate_draft validate_citations ask_user".split()
@@ -89,14 +89,14 @@ class Environment:
     def reset(self, task_id, seed=401):
         self.close()
         self.uid = task_id
-        self.row = load("visible")[task_id]
-        self.sim = load("responses")[task_id]
+        self.row = case("visible", task_id)
+        self.sim = case("responses", task_id)
         self.temp = TemporaryDirectory(prefix="labmate_episode_")
         self.root = Path(self.temp.name)
         self.lib = fixture(self.root, self.row, namespace=self.uid)
         self.settings = Settings(max_steps=self.limit, api_key=self.secret)
         self.rt = Session(self.root, self.lib, self.row["task"], settings=self.settings)
-        gold = load("oracle")[task_id]
+        gold = case("oracle", task_id)
         self.record = dict(
             schema="labmate.episode.v1",
             episode_id=uuid4().hex,
@@ -105,7 +105,7 @@ class Environment:
             source_group=gold["family"],
             split=gold["split"],
             seed=seed,
-            dataset=load("manifest")["checksum"],
+            dataset=case("manifest", task_id)["checksum"],
             tools=self.rt.registry.definitions(),
             input=deepcopy(self.rt.state.messages),
             steps=[],
@@ -180,12 +180,16 @@ class Environment:
             if not calls or len(calls) > 32 or len(set(c.id for c in calls)) != len(calls):
                 raise ValueError
             wire = [c.model_dump() for c in calls]
+            # 只从隐私检测副本中移除本轮已经分配的文档 ID，避免把十六进制尾部当成手机号。
+            scan = dump(wire)
+            for doc_id in self.lib.docs:
+                scan = scan.replace(doc_id, "<document>")
             if (
                 len(dump(wire)) > 128000
                 or (self.secret and self.secret in dump(wire))
                 or re.search(
                     r"(?i)sk-[\w-]{10,}|bearer\s+\S+|api[_-]?key|患者|身份证|1[3-9]\d{9}\b",
-                    dump(wire),
+                    scan,
                 )
             ):
                 raise ValueError

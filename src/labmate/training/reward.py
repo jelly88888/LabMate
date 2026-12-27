@@ -5,13 +5,13 @@ import re
 from pathlib import Path
 
 from ..draft import claims_observation, supported_numbers
-from .data import load
+from .data import case
 
 DEFAULT = {"task": 0.4, "evidence": 0.3, "tool": 0.15, "efficiency": 0.15}
 
 
 def verify(uid, s, done, weights=None):
-    gold = load("oracle")[uid]
+    gold = case("oracle", uid)
     weights = DEFAULT if weights is None else weights
     if (
         set(weights) != set(DEFAULT)

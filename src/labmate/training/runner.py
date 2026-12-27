@@ -9,7 +9,7 @@ from time import perf_counter
 
 from ..bench import inject, mock_provider
 from ..providers.multimodal import MultiProvider
-from .data import check, dump, sha
+from .data import bank, dump, sha
 from .env import PROFILE, Environment
 
 
@@ -43,7 +43,7 @@ def rollout(
         raise ValueError("温度必须在 0 到 2 之间")
     p = None
     if live:
-        check()
+        bank(uid)
         if settings.api_key.get_secret_value() and any(
             settings.api_key.get_secret_value() in field for field in (settings.model, revision)
         ):
@@ -149,7 +149,7 @@ def replay(r):
     if (
         r["schema"] != "labmate.episode.v1"
         or sha({k: v for k, v in r.items() if k != "hash"}) != r["hash"]
-        or r["dataset"] != check()["checksum"]
+        or r["dataset"] != bank(r["task_id"])["checksum"]
     ):
         raise ValueError("轨迹校验失败")
     if r.get("reason") in {"completed", "waiting_for_user"} and not r["steps"]:

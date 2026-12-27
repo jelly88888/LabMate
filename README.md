@@ -1,4 +1,10 @@
-# LabMate V0.6 开发版 · 多模态学习智能体与教师轨迹蒸馏
+# LabMate V0.6.1 · 多模态学习智能体与本机 LoRA 冷启动
+
+[复现与局限](docs/PREFLIGHT_V0.6.1.md) · [实验结果](evals/training/cold-start-v061.json) · [合成任务清单](evals/training/curriculum.json)
+
+新增 60 个主题、720 个合成场景，按主题隔离。规则轨迹经回放、证据检查和重复监督过滤后得到 546 段训练数据和 78 段开发数据。使用其中的单步工具示范，在本机 CPU 上完成 Qwen2.5-0.5B-Instruct 的两次独立 LoRA 训练与生成对比。第二次训练后，开发集单步工具与参数完全匹配 13/16，独立执行完整任务通过 0/6。已把相同来源的数据进一步整理为 3,866 条分阶段训练决策和 552 条开发决策。历史教师轨迹只做离线复核。27B 训练和 GRPO 仍待验证。
+
+## V0.6 教师轨迹蒸馏
 
 [V0.6 三教师扩充与恢复](docs/EXPANSION_V0.6.md) · [四教师统计](evals/training/teachers-v06.json) · [断点验证](evals/training/checkpoint-v06.json)
 

@@ -157,3 +157,19 @@ def check():
             if groups.setdefault(k, o["split"]) != o["split"]:
                 raise ValueError("任务族跨集合")
     return data["manifest"]
+
+
+def case(name, uid):
+    if uid.startswith("lab61-"):
+        from .curriculum import item
+
+        return item(name, uid)
+    return load(name) if name == "manifest" else load(name)[uid]
+
+
+def bank(uid):
+    if uid.startswith("lab61-"):
+        from .curriculum import check_bank
+
+        return check_bank()
+    return check()
