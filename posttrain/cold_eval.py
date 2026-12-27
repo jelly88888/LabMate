@@ -86,6 +86,9 @@ def main():
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--run", type=Path, required=True)
     p.add_argument(
+        "--order-audit", action="store_true", help="另存绑定训练记录和适配器的顺序对照结果"
+    )
+    p.add_argument(
         "--stdio", action="store_true", help="只在本地接收成批可见提示，返回结构化工具调用"
     )
     a = p.parse_args()
@@ -106,6 +109,13 @@ def main():
         attn_implementation="sdpa",
     )
     report = {}
+    output = a.run / "dev_eval.json"
+    if a.order_audit:
+        output = a.run / "order_eval.json"
+        report["metrics"] = digest(a.run / "metrics.json")
+        report["adapter"] = digest(
+            a.run / f"adapter-{metrics['epochs']}" / "adapter_model.safetensors"
+        )
     for mode in ("base", "sft"):
         if mode == "sft":
             model = PeftModel.from_pretrained(
@@ -139,7 +149,7 @@ def main():
         report[mode] = {k: sum(r[k] for r in results) for k in ("parsed", "selected", "exact")}
         report[mode].update(count=len(results), details=results)
         print(mode, report[mode]["selected"], report[mode]["exact"], flush=True)
-        (a.run / "dev_eval.json").write_text(json.dumps(report, indent=2), "utf8")
+        output.write_text(json.dumps(report, indent=2), "utf8")
 
 
 if __name__ == "__main__":

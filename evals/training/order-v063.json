@@ -1,0 +1,113 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "source": "rules",
+  "seed": 631,
+  "epochs": 2,
+  "train": 90,
+  "dev": 22,
+  "updates_per_run": 180,
+  "manifest": "f6657b454019e1460e4997fa2a461b0c58c21884a56fe39d070ea1ea554e41c2",
+  "trainable": 165888,
+  "tokens": 25579,
+  "supervised": 3321,
+  "dev_before": 1.4043778349662914,
+  "base": {
+    "count": 22,
+    "parsed": 0,
+    "selected": 0,
+    "exact": 0,
+    "phases": {
+      "1": {
+        "count": 10,
+        "parsed": 0,
+        "selected": 0,
+        "exact": 0
+      },
+      "2": {
+        "count": 4,
+        "parsed": 0,
+        "selected": 0,
+        "exact": 0
+      },
+      "3": {
+        "count": 2,
+        "parsed": 0,
+        "selected": 0,
+        "exact": 0
+      },
+      "4": {
+        "count": 6,
+        "parsed": 0,
+        "selected": 0,
+        "exact": 0
+      }
+    }
+  },
+  "random": {
+    "dev_after": 0.20855410584284806,
+    "count": 22,
+    "parsed": 22,
+    "selected": 15,
+    "exact": 15,
+    "phases": {
+      "1": {
+        "count": 10,
+        "parsed": 10,
+        "selected": 10,
+        "exact": 10
+      },
+      "2": {
+        "count": 4,
+        "parsed": 4,
+        "selected": 0,
+        "exact": 0
+      },
+      "3": {
+        "count": 2,
+        "parsed": 2,
+        "selected": 0,
+        "exact": 0
+      },
+      "4": {
+        "count": 6,
+        "parsed": 6,
+        "selected": 5,
+        "exact": 5
+      }
+    }
+  },
+  "staged": {
+    "dev_after": 0.3706177039316608,
+    "count": 22,
+    "parsed": 22,
+    "selected": 10,
+    "exact": 10,
+    "phases": {
+      "1": {
+        "count": 10,
+        "parsed": 10,
+        "selected": 6,
+        "exact": 6
+      },
+      "2": {
+        "count": 4,
+        "parsed": 4,
+        "selected": 0,
+        "exact": 0
+      },
+      "3": {
+        "count": 2,
+        "parsed": 2,
+        "selected": 0,
+        "exact": 0
+      },
+      "4": {
+        "count": 6,
+        "parsed": 6,
+        "selected": 4,
+        "exact": 4
+      }
+    }
+  }
+}

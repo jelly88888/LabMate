@@ -6,7 +6,7 @@ import json
 import os
 import random
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from .data import digest
 from .run import loss
@@ -108,6 +108,7 @@ def main():
 
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, required=True)
+    p.add_argument("--run-id", type=UUID, help="由对照实验分配的独立运行编号")
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--staged", action="store_true", help="按四个阶段训练，阶段内部随机重排")
     p.add_argument("--threads", type=int, choices=range(1, 9), default=5)
@@ -124,7 +125,7 @@ def main():
         [dict(encode(tokenizer, x), phase=x.get("phase")) for x in split]
         for split in read_data(a.data)
     )
-    out = Path(".labmate/cold-runs") / uuid4().hex
+    out = Path(".labmate/cold-runs") / (a.run_id or uuid4()).hex
     out.mkdir(parents=True)
     print(out, len(train), len(dev), flush=True)
     model = AutoModelForCausalLM.from_pretrained(

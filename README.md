@@ -1,4 +1,10 @@
-# LabMate V0.6.2 · 教师轨迹扩充与多轮工具核查
+# LabMate V0.6.3 · 本机 LoRA 训练顺序对照
+
+在相同的 90 条合成规则示范上，Qwen2.5-0.5B-Instruct 分别按全局随机和四阶段顺序训练两轮。22 道单步开发题中，含参数的调用完全匹配分别为 15 和 10 道。两组在带参和并行阶段均未命中。单种子结果仅用于诊断。[复现与实验边界](docs/ORDER_V0.6.3.md) · [分阶段计数](evals/training/order-v063.json)
+
+换机使用本次快照可运行 `git clone --branch feat/v0.6.3-order-ci https://github.com/jelly88888/LabMate.git`，进入目录执行 `uv sync --locked`。工作台还需在 frontend 下执行 `npm ci`。仓库不含本机密钥、私人材料、教师原始输出和模型文件。
+
+## V0.6.2 · 教师轨迹扩充与多轮工具核查
 
 [实验报告与复现](docs/CLOSED_LOOP_V0.6.2.md) · [教师数据审计](evals/training/teachers-v062.json) · [闭环实测](evals/training/closed-v062.json)
 
