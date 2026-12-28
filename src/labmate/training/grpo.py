@@ -17,9 +17,10 @@ from .courses64 import check_bank
 from .data import case, dump, sha
 from .env import Environment
 from .grounded import request
+from .reward71 import evaluate as evaluate_reward
 from .runner import replay
 
-TRAIN = "dsp-00-complete mcu-01-static ds-02-missing dsp-03-prediction mcu-04-resume ds-05-record dsp-06-foreign mcu-07-two_part ds-08-exercise dsp-09-history mcu-10-conflict ds-00-injection".split()
+TRAIN = "dsp-00-complete mcu-01-static ds-02-missing dsp-03-prediction mcu-04-resume ds-05-record dsp-06-foreign mcu-07-two_part ds-09-exercise dsp-09-history mcu-10-conflict ds-00-injection".split()
 DEV = "dsp-11-complete mcu-11-missing ds-11-resume dsp-12-static mcu-12-prediction ds-12-two_part".split()
 ROOT = Path(".labmate/grpo")
 
@@ -46,7 +47,7 @@ def plan(n, k, seed, temp, lr):
         clip=0.2,
         beta=0.02,
         epochs=2,
-        reward="r1",
+        reward="r2",
     )
 
 
@@ -68,7 +69,10 @@ def episode(send, uid, seed, greedy, temperature=0.0):
             env.step(action)
         r = env.snapshot()
     replay(r)
-    return dict(record=r, policy=log, reward=r["score"]["reward"], passed=r["score"]["passed"])
+    rating = evaluate_reward(r)
+    return dict(
+        record=r, policy=log, rating=rating, reward=rating["reward"], passed=rating["passed"]
+    )
 
 
 @contextmanager

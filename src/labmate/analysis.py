@@ -106,8 +106,11 @@ def guide_lines(s):
 def needs(text, course):
     if re.search(r"习题|思考题|解释|原理|说明为什么", text):
         return ["answer"]
+    # 限定范围优先于题名内的术语，例如“窗函数”“成绩记录”“查表输出”。
+    if re.fullmatch(r"(?:任务\d+\s*)?只核验[^，。；]+程序片段。?", text):
+        return ["source_code"]
     kinds = []
-    if re.search(r"代码|编程|程序|编写|算法|函数|实现|设计|C\s*语言|MATLAB", text, re.I):
+    if re.search(r"代码|编程|程序|编写|算法|(?<!窗)函数|实现|设计|C\s*语言|MATLAB", text, re.I):
         kinds.append("source_code")
     if re.search(
         r"实测|观察|现象|结果|记录|输出(?!电平|引脚|端口)|截图|运行|验证|测试|测量", text
