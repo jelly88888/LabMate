@@ -1,4 +1,4 @@
-"""CPU 受约束 GRPO。冻结 Qwen，只优化最后一层 down_proj 上的两块 LoRA 矩阵。
+"""本地受约束 GRPO。冻结 Qwen，只优化最后一层 down_proj 上的两块 LoRA 矩阵。
 模型进程只接收可见候选和组末奖励。单一后继的 token 概率为 1，不参与损失。
 """
 
@@ -13,6 +13,7 @@ from pathlib import Path
 from .branch import branch, render
 from .cold import MODEL, REV, verify
 from .data import digest
+from .shared import Budget, selected
 
 
 def advantages(scores):
@@ -41,7 +42,7 @@ class Policy:
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         os.environ["HF_HUB_OFFLINE"] = "1"
-        torch.set_num_threads(5)
+        torch.set_num_threads(2 if selected() else 5)
         torch.manual_seed(seed)
         meta = json.loads((run / "metrics.json").read_text("utf8"))
         path = run / "adapter/adapter_model.safetensors"
@@ -77,7 +78,9 @@ class Policy:
         cfg = json.loads((run / "adapter/adapter_config.json").read_text("utf8"))
         if (cfg["r"], cfg["lora_alpha"], cfg["lora_dropout"]) != (16, 32, 0):
             raise ValueError("低秩配置错误")
-        self.ref = [tensors[n].float() for n in self.names]
+        self.budget = Budget()
+        self.model.to(self.budget.device)
+        self.ref = [tensors[n].float().to(self.budget.device) for n in self.names]
         self.params = [torch.nn.Parameter(t.clone()) for t in self.ref]
         self.opt = torch.optim.AdamW(self.params, lr=lr, weight_decay=0)
         self.temperature = temperature
@@ -99,7 +102,9 @@ class Policy:
                 lambda m, a: saved.append(a[0][0, -1].float().clone())
             )
             try:
-                self.model.model(input_ids=torch.tensor([ids]), use_cache=False)
+                self.model.model(
+                    input_ids=torch.tensor([ids], device=self.budget.device), use_cache=False
+                )
             finally:
                 hook.remove()
             self.cache[key] = (self.x, saved[0])
@@ -212,10 +217,15 @@ class Policy:
             saved = torch.load(state, weights_only=True, map_location="cpu")
             self.opt.load_state_dict(saved["optimizer"])
             torch.set_rng_state(saved["rng"])
+            if self.budget.uuid:
+                torch.cuda.set_rng_state(saved["cuda_rng"])
         else:
             folder.mkdir(parents=True, exist_ok=False)
             save_file(dict(zip(self.names, [p.detach() for p in self.params], strict=True)), path)
-            torch.save(dict(optimizer=self.opt.state_dict(), rng=torch.get_rng_state()), state)
+            payload = dict(optimizer=self.opt.state_dict(), rng=torch.get_rng_state())
+            if self.budget.uuid:
+                payload["cuda_rng"] = torch.cuda.get_rng_state()
+            torch.save(payload, state)
         return [digest(path), digest(state)]
 
 
@@ -235,14 +245,18 @@ def main():
             model.samples.append([])
             result = True
         elif op == "act":
-            result = model.act(cmd["row"], cmd["greedy"])
+            with model.budget.work():
+                result = model.act(cmd["row"], cmd["greedy"])
         elif op == "update":
-            result = model.update(cmd["rewards"])
+            with model.budget.work():
+                result = model.update(cmd["rewards"])
         elif op in ("save", "restore"):
             result = model.checkpoint(args.out / f"group-{int(cmd['group'])}", op == "restore")
         else:
             raise ValueError("未知操作")
         print(json.dumps(result, allow_nan=False), flush=True)
+
+    model.budget.report()
 
 
 if __name__ == "__main__":
