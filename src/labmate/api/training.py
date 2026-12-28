@@ -9,6 +9,12 @@ from .store import ordinary
 
 
 def mount_training(app, tasks):
+    @app.get("/api/training/grpo")
+    def grpo_monitor():
+        from .monitor import recent as runs
+
+        return runs(tasks.db.base / "grpo")
+
     @app.get("/api/training")
     def recent():
         root = tasks.db.base / "training"

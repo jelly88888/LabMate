@@ -1,0 +1,124 @@
+.grpo-picker {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--float);
+}
+.grpo {
+  font-variant-numeric: tabular-nums;
+}
+.grpo-summary,
+.grpo-graphs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 20px 0 28px;
+  gap: 16px;
+}
+.grpo-summary {
+  padding: 20px 0;
+  border-block: 1px solid var(--line);
+}
+.grpo small,
+.grpo p,
+.grpo label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.grpo strong {
+  display: block;
+  font-size: 21px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.grpo-row,
+.grpo figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.grpo h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.grpo-graphs {
+  grid-template-columns: repeat(4, 1fr);
+  margin: 14px 0;
+}
+.grpo figure {
+  background: var(--soft);
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.grpo figure svg {
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+}
+.grpo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 30px;
+}
+.grpo-tabs button {
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.grpo-tabs button:hover,
+.grpo-tabs [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--deep);
+}
+.grpo p {
+  margin: 8px 0 16px;
+  overflow-wrap: anywhere;
+}
+.grpo details {
+  border-top: 1px solid var(--line);
+}
+.grpo summary {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 0.6fr 1fr 1fr;
+  padding: 16px 4px;
+  gap: 8px;
+}
+.grpo summary:hover {
+  background: var(--soft);
+}
+.grpo summary span:first-child {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.grpo .ok {
+  color: var(--teal);
+}
+.grpo .fail {
+  color: var(--bad);
+}
+.grpo ol {
+  list-style: decimal;
+  padding: 10px 35px 14px;
+  color: var(--muted);
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 2;
+}
+@media (max-width: 1000px) {
+  .grpo-graphs,
+  .grpo summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grpo-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .grpo-summary div:last-child {
+    grid-column: 1/-1;
+  }
+}

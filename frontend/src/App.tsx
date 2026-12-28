@@ -6,6 +6,7 @@ import { Word } from "./Word";
 import { Brain, Images, TextSearch } from "lucide-react";
 import { Bench } from "./Bench";
 import { Gauge } from "lucide-react";
+import { Training } from "./Training";
 import { Evaluations } from "./Evaluations";
 import { HistoryPage } from "./Review";
 import { Workspace } from "./Workspace";
@@ -65,6 +66,7 @@ const links = [
   ["/memory", "个人记忆", Brain],
   ["/history", "历史任务", History],
   ["/evaluations", "评测中心", ChartNoAxesCombined],
+  ["/training", "训练监控", ChartSpline],
   ["/bench", "LabMate-Bench", Gauge],
   ["/settings", "设置", Settings2],
 ] as const;
@@ -320,6 +322,7 @@ function TaskRoute({ courses }: { courses: Course[] }) {
   return <Workspace key={uid} uid={uid} courses={courses} />;
 }
 export default function App() {
+  const version = useData<{ version: string }>("version");
   const [fold, setFold] = useState(false),
     [dark, setDark] = useState(localStorage.getItem("theme") === "dark"),
     [fresh, newHome] = useState(0);
@@ -389,7 +392,7 @@ export default function App() {
         <div className="local">
           <span className="live" />
           <span>本地工作空间</span>
-          <small>v0.4.0</small>
+          <small>{version.data && "v" + version.data.version}</small>
         </div>
       </aside>
       <main>
@@ -472,6 +475,7 @@ export default function App() {
             <Route path="/memory" element={<Memory />} />
             <Route path="/bench" element={<Bench />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/training" element={<Training />} />
             <Route path="/evaluations" element={<Evaluations />} />
             <Route
               path="*"
