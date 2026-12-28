@@ -1,10 +1,16 @@
-# LabMate V0.7.2
+# LabMate V0.7.3
+
+新增[共享 GPU 小模型实验入口](docs/SHARED_GPU_V0.7.3.md)，物理设备核验、保留显存、分段让出计算资源，并为断点恢复保存 CUDA 随机数状态。
+
+0.5B 规则示范 SFT 后完成 40 条 GRPO 采样和 18 次更新。开发集训练前后均为 5/6，复验通过，保留 SFT 基线。
+
+换机使用本次快照可运行 `git clone --branch feat/v0.7.3-gpu1 https://github.com/jelly88888/LabMate.git`，进入目录执行 `uv sync --locked`。工作台还需在 frontend 下执行 `npm ci`。仓库不含本机密钥、私人材料、教师原始输出和模型文件。
+
+## V0.7.2
 
 新增[本机 GRPO 参数更新与复验](docs/LOCAL_V0.7.2.md)，工作台训练监控支持查看奖励曲线、KL、损失和多轮轨迹。
 
 两次 CPU 试验各采样 40 条训练轨迹，实际更新 14 和 16 步。6 道独立开发题上，SFT 通过 5 道，两个 GRPO 版本分别通过 3 和 5 道。暂时保留 SFT 基线。27B 训练尚未执行。
-
-换机使用本次快照可运行 `git clone --branch feat/v0.7.2-local-grpo https://github.com/jelly88888/LabMate.git`，进入目录执行 `uv sync --locked`。工作台还需在 frontend 下执行 `npm ci`。仓库不含本机密钥、私人材料、教师原始输出和模型文件。
 
 ## V0.7.1
 

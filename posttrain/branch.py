@@ -12,6 +12,7 @@ from uuid import uuid4
 from .cold import MODEL, REV, verify
 from .cold_eval import calls
 from .data import digest
+from .shared import Budget, selected
 
 
 def local_ids(row):
@@ -126,8 +127,9 @@ def read(folder):
     return rows
 
 
-def cache(model, tok, rows, aliases=False):
+def cache(model, tok, rows, aliases=False, budget=None):
     """最后一个 MLP 输出投影之前的计算全部冻结，缓存其输入和未加低秩增量的残差。"""
+    budget = budget or Budget()
     import torch
 
     layer = model.model.layers[-1].mlp.down_proj
@@ -151,7 +153,11 @@ def cache(model, tok, rows, aliases=False):
                 correct = r["options"].index(r["target"])
                 plan = list(supervised(choices, correct))
                 stop = plan[-1][0]
-                model.model(input_ids=torch.tensor([choices[correct][:stop]]), use_cache=False)
+                with budget.work():
+                    model.model(
+                        input_ids=torch.tensor([choices[correct][:stop]], device=budget.device),
+                        use_cache=False,
+                    )
                 for pos, allowed, y in plan:
                     samples.append(
                         (
@@ -169,13 +175,14 @@ def cache(model, tok, rows, aliases=False):
     return samples
 
 
-def fit(model, tok, data, out, aliases=False):
+def fit(model, tok, data, out, aliases=False, budget=None):
+    budget = budget or Budget()
     import torch
     from peft import LoraConfig, get_peft_model
     from torch.nn.functional import cross_entropy
 
     rows = read(data)
-    samples = cache(model, tok, rows, aliases)
+    samples = cache(model, tok, rows, aliases, budget)
     policy = get_peft_model(
         model,
         LoraConfig(
@@ -197,8 +204,10 @@ def fit(model, tok, data, out, aliases=False):
     h = torch.stack(h)
     vocab = sorted(set().union(*map(set, options)))
     projection = model.lm_head.weight.detach()[vocab].float()
-    mask = torch.tensor([[k not in allowed for k in vocab] for allowed in options])
-    labels = torch.tensor([vocab.index(y) for y in targets])
+    mask = torch.tensor(
+        [[k not in allowed for k in vocab] for allowed in options], device=budget.device
+    )
+    labels = torch.tensor([vocab.index(y) for y in targets], device=budget.device)
     norm = model.model.norm
 
     def logits(idx):
@@ -211,29 +220,31 @@ def fit(model, tok, data, out, aliases=False):
     style = json.loads((data / "manifest.json").read_text("utf8")).get("style", "raw")
     history = []
     for epoch in range(31):
-        if style == "receipt" and epoch in (21, 26):
-            opt.param_groups[0]["lr"] *= 0.2
-        if epoch:
-            for idx in torch.randperm(len(samples)).split(32):
-                opt.zero_grad(set_to_none=True)
-                loss = cross_entropy(logits(idx), labels[idx])
-                loss.backward()
-                torch.nn.utils.clip_grad_norm_(params, 1, error_if_nonfinite=True)
-                opt.step()
-        with torch.no_grad():
-            scores = logits(slice(None))
-            history.append(
-                dict(
-                    epoch=epoch,
-                    loss=float(cross_entropy(scores, labels)),
-                    correct=int((scores.argmax(-1) == labels).sum()),
+        with budget.work():
+            if style == "receipt" and epoch in (21, 26):
+                opt.param_groups[0]["lr"] *= 0.2
+            if epoch:
+                for idx in torch.randperm(len(samples)).split(32):
+                    opt.zero_grad(set_to_none=True)
+                    loss = cross_entropy(logits(idx), labels[idx])
+                    loss.backward()
+                    torch.nn.utils.clip_grad_norm_(params, 1, error_if_nonfinite=True)
+                    opt.step()
+            with torch.no_grad():
+                scores = logits(slice(None))
+                history.append(
+                    dict(
+                        epoch=epoch,
+                        loss=float(cross_entropy(scores, labels)),
+                        correct=int((scores.argmax(-1) == labels).sum()),
+                    )
                 )
-            )
     if not b.weight.detach().abs().max():
         raise ValueError("无更新")
     policy.save_pretrained(out / "adapter", safe_serialization=True, save_embedding_layers=False)
     meta = dict(
         aliases=aliases,
+        device=budget.device,
         style=style,
         lr_decay_epochs=[21, 26] if style == "receipt" else [],
         model=MODEL,
@@ -266,7 +277,7 @@ def main():
     if sum(bool(x) for x in (args.data, args.base, args.run)) != 1:
         p.error("选择训练、复载或原始底座之一")
     os.environ["HF_HUB_OFFLINE"] = "1"
-    torch.set_num_threads(5)
+    torch.set_num_threads(2 if selected() else 5)
     torch.manual_seed(621)
     base = Path(".labmate/students") / REV
     verify(base)
@@ -282,7 +293,10 @@ def main():
         out = Path(".labmate/branch") / uuid4().hex
         out.mkdir(parents=True)
         print(out, flush=True)
-        fit(model, tok, args.data, out, args.aliases)
+        budget = Budget()
+        model.to(budget.device)
+        fit(model, tok, args.data, out, args.aliases, budget)
+        budget.report()
         return
     if args.run:
         report = json.loads((args.run / "metrics.json").read_text("utf8"))

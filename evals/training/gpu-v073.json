@@ -1,0 +1,287 @@
+{
+  "version": "0.7.3",
+  "rules": {
+    "count": 311,
+    "dataset": "0cca39b2af896f3b0aeac1b8f327128c4302e4cd8a0309eb1ccf7f1ea5162619",
+    "hash": "5393484c7ab8483e425226d45518b184e4a73f870ecc83b36d29b2eab9bc1fa0",
+    "records": "1980abf4aa2972f1ae2179a735b257b14d7db5a5d2c07dc4b5b0f9006c4ae01a",
+    "source": "rules_replayed",
+    "style": "receipt",
+    "tools": {
+      "ask_user": 21,
+      "check_conflicts": 42,
+      "check_requirements": 42,
+      "generate_draft": 42,
+      "list_materials": 38,
+      "read_evidence": 42,
+      "search_knowledge": 42,
+      "validate_citations": 42
+    }
+  },
+  "sft": {
+    "aliases": false,
+    "device": "cuda:0",
+    "style": "receipt",
+    "lr_decay_epochs": [
+      21,
+      26
+    ],
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "seed": 621,
+    "source": "rules_replayed",
+    "rows": 311,
+    "branches": 464,
+    "params": 92160,
+    "epochs": 30,
+    "history": [
+      {
+        "epoch": 0,
+        "loss": 5.516579627990723,
+        "correct": 118
+      },
+      {
+        "epoch": 30,
+        "loss": 0.0020326392259448767,
+        "correct": 464
+      }
+    ],
+    "manifest": "609270a1a0acf1f5220f60e3fe798d031f945d5f9a885c42ca03375797c68f40",
+    "adapter": "37c93d21e009cefd54a70478c4b560d408f725df165a671f36cec3c2efe39d46"
+  },
+  "grpo": {
+    "after": {
+      "count": 6,
+      "mean": 0.8680555,
+      "passed": 5
+    },
+    "before": {
+      "count": 6,
+      "mean": 0.8680555,
+      "passed": 5
+    },
+    "config": {
+      "adapter": "37c93d21e009cefd54a70478c4b560d408f725df165a671f36cec3c2efe39d46",
+      "adapter_config": "c12b120af2bb0d0b05eafbc912264258cb863438b046248f85ce06563fbe84f9",
+      "beta": 0.02,
+      "clip": 0.2,
+      "dataset": "18a8490cbcbb7b4a08c32282e8741cc7475fd0884a22babc40256d792cca9c19",
+      "dev": [
+        "lab64-dsp-11-complete",
+        "lab64-mcu-11-missing",
+        "lab64-ds-11-resume",
+        "lab64-dsp-12-static",
+        "lab64-mcu-12-prediction",
+        "lab64-ds-12-two_part"
+      ],
+      "device": "shared_cuda",
+      "epochs": 2,
+      "k": 4,
+      "lr": 0.00001,
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "reward": "r2",
+      "seed": 702,
+      "tasks": [
+        "lab64-dsp-00-complete",
+        "lab64-mcu-01-static",
+        "lab64-ds-02-missing",
+        "lab64-dsp-03-prediction",
+        "lab64-mcu-04-resume",
+        "lab64-ds-05-record",
+        "lab64-dsp-06-foreign",
+        "lab64-mcu-07-two_part",
+        "lab64-ds-09-exercise",
+        "lab64-dsp-09-history"
+      ],
+      "temperature": 3.2,
+      "version": "grpo70"
+    },
+    "groups": [
+      {
+        "delta": 0.000020014122128486633,
+        "index": 1,
+        "kl": 0.000011956454727624077,
+        "loss": -0.001771584153175354,
+        "mean": 0.07250025,
+        "passed": 0,
+        "task": "lab64-dsp-00-complete",
+        "tokens": 49,
+        "updates": 2
+      },
+      {
+        "delta": 0.000020097941160202026,
+        "index": 2,
+        "kl": 0.000049727968871593475,
+        "loss": -0.0018822550773620605,
+        "mean": 0.8539745,
+        "passed": 4,
+        "task": "lab64-mcu-01-static",
+        "tokens": 48,
+        "updates": 2
+      },
+      {
+        "delta": 0.000020247709471732378,
+        "index": 3,
+        "kl": 0.00033452449133619666,
+        "loss": -0.0006964504718780518,
+        "mean": 0.76511375,
+        "passed": 4,
+        "task": "lab64-ds-02-missing",
+        "tokens": 64,
+        "updates": 2
+      },
+      {
+        "delta": 0.00002044113352894783,
+        "index": 4,
+        "kl": 0.0002485754666849971,
+        "loss": 0.00010135769844055176,
+        "mean": 0.534983,
+        "passed": 3,
+        "task": "lab64-dsp-03-prediction",
+        "tokens": 60,
+        "updates": 2
+      },
+      {
+        "delta": 0.00002056919038295746,
+        "index": 5,
+        "kl": 0.0002702835772652179,
+        "loss": -0.0004810243844985962,
+        "mean": 0.70125,
+        "passed": 3,
+        "task": "lab64-mcu-04-resume",
+        "tokens": 87,
+        "updates": 2
+      },
+      {
+        "delta": 0.000020762905478477478,
+        "index": 6,
+        "kl": 0.0002036173245869577,
+        "loss": -0.00012359023094177246,
+        "mean": 0.9859374999999999,
+        "passed": 4,
+        "task": "lab64-ds-05-record",
+        "tokens": 43,
+        "updates": 2
+      },
+      {
+        "delta": 0.000020928680896759033,
+        "index": 7,
+        "kl": 0.001129593700170517,
+        "loss": -0.0004912018775939941,
+        "mean": 0.0583335,
+        "passed": 0,
+        "task": "lab64-dsp-06-foreign",
+        "tokens": 42,
+        "updates": 2
+      },
+      {
+        "delta": 0.00002120155841112137,
+        "index": 8,
+        "kl": 0.0014365206006914377,
+        "loss": -0.0003128647804260254,
+        "mean": 0.239385,
+        "passed": 1,
+        "task": "lab64-mcu-07-two_part",
+        "tokens": 56,
+        "updates": 2
+      },
+      {
+        "delta": 0.000021422398276627064,
+        "index": 9,
+        "kl": 0.0008713947026990354,
+        "loss": -0.00043401122093200684,
+        "mean": 0.96166675,
+        "passed": 4,
+        "task": "lab64-ds-09-exercise",
+        "tokens": 44,
+        "updates": 2
+      },
+      {
+        "delta": 0,
+        "index": 10,
+        "kl": 0,
+        "loss": 0,
+        "mean": 0,
+        "passed": 0,
+        "task": "lab64-dsp-09-history",
+        "tokens": 36,
+        "updates": 0
+      }
+    ],
+    "reloaded": true,
+    "train": {
+      "count": 40,
+      "mean": 0.517314425,
+      "passed": 23
+    },
+    "updates": 18,
+    "verified": 52
+  },
+  "dev_failures": {
+    "before": [
+      {
+        "task": "lab64-ds-12-two_part",
+        "reward": 0.24,
+        "issues": {
+          "invalid": 0,
+          "order": 0,
+          "repeated": 0,
+          "unnecessary_ask": 0
+        },
+        "violations": []
+      }
+    ],
+    "after": [
+      {
+        "task": "lab64-ds-12-two_part",
+        "reward": 0.24,
+        "issues": {
+          "invalid": 0,
+          "order": 0,
+          "repeated": 0,
+          "unnecessary_ask": 0
+        },
+        "violations": []
+      }
+    ]
+  },
+  "resources": {
+    "sft": {
+      "gpu": 1,
+      "model": "NVIDIA L40",
+      "blocks": 342,
+      "peak_allocated_mib": 1039.58,
+      "peak_reserved_mib": 1090,
+      "minimum_free_mib": 23634,
+      "cap_mib": 3072
+    },
+    "grpo1": {
+      "gpu": 1,
+      "model": "NVIDIA L40",
+      "blocks": 124,
+      "peak_allocated_mib": 1026.02,
+      "peak_reserved_mib": 1066,
+      "minimum_free_mib": 23658,
+      "cap_mib": 3072
+    },
+    "grpo2": {
+      "gpu": 1,
+      "model": "NVIDIA L40",
+      "blocks": 360,
+      "peak_allocated_mib": 1030.28,
+      "peak_reserved_mib": 1070,
+      "minimum_free_mib": 23654,
+      "cap_mib": 3072
+    },
+    "verify": {
+      "gpu": 1,
+      "model": "NVIDIA L40",
+      "blocks": 53,
+      "peak_allocated_mib": 991.46,
+      "peak_reserved_mib": 1030,
+      "minimum_free_mib": 23726,
+      "cap_mib": 3072
+    }
+  }
+}

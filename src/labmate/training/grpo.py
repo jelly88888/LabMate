@@ -12,6 +12,7 @@ from uuid import uuid4
 from posttrain.cold import MODEL, REV
 from posttrain.data import digest
 from posttrain.grpo import advantages
+from posttrain.shared import selected
 
 from .courses64 import check_bank
 from .data import case, dump, sha
@@ -130,6 +131,8 @@ def run(run, out, cfg, resume=False, stop=None):
         adapter=digest(run / "adapter/adapter_model.safetensors"),
         adapter_config=digest(run / "adapter/adapter_config.json"),
     )
+    if selected():
+        config["device"] = "shared_cuda"
     if resume:
         state = json.loads(path.read_text("utf8"))
         if state["config"] != config:
