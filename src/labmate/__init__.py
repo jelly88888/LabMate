@@ -1,3 +1,3 @@
 """LabMate 的核心接口无需依赖 CLI。"""
 
-__version__ = "0.6.4"
+__version__ = "0.7.0"
