@@ -160,6 +160,10 @@ def check():
 
 
 def case(name, uid):
+    if uid.startswith("lab64-"):
+        from .courses64 import item
+
+        return item(name, uid)
     if uid.startswith("lab61-"):
         from .curriculum import item
 
@@ -168,6 +172,10 @@ def case(name, uid):
 
 
 def bank(uid):
+    if uid.startswith("lab64-"):
+        from .courses64 import check_bank
+
+        return check_bank()
     if uid.startswith("lab61-"):
         from .curriculum import check_bank
 
