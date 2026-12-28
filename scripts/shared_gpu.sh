@@ -12,9 +12,12 @@ export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 unset LABMATE_SHARED_GPU_UUID
 export CUDA_VISIBLE_DEVICES=""
-mode=${1:?请指定 prepare、sft、grpo 或 verify}
+mode=${1:?请指定操作模式}
 shift
 case "$mode" in
+    audit27) exec nice -n 18 "$root/env/gpu/bin/python" -m posttrain.qwen74 audit ;;
+    probe27) py=gpu; mod=posttrain.qwen74; set -- probe ;;
+    baseline27) py=agent; mod=labmate.training.baseline74 ;;
     prepare) exec nice -n 15 "$root/env/agent/bin/python" -m labmate.training.grounded "$@" ;;
     sft) py=gpu; mod=posttrain.branch ;;
     grpo) py=agent; mod=labmate.training.grpo ;;

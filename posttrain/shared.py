@@ -17,8 +17,8 @@ class Busy(RuntimeError):
     """停止提交本项目新工作，正常退出以释放本项目资源。"""
 
 
-def check_idle(free, utilization):
-    if free < RESERVE + CAP + 1024 or utilization != 0:
+def check_idle(free, utilization, cap=CAP):
+    if free < RESERVE + cap + 1024 or utilization != 0:
         raise Busy("共享卡忙或余量不足，暂不使用")
 
 
@@ -63,7 +63,9 @@ def selected():
 
 
 class Budget:
-    def __init__(self):
+    def __init__(self, *, full_card=False):
+        # 27B NF4 只在没有其他计算进程的授权卡上使用，保留原来的空闲下限。
+        self.cap = 23 * 1024 if full_card else CAP
         self.uuid = selected()
         self.device = "cpu"
         if not self.uuid:
@@ -73,18 +75,20 @@ class Budget:
         if torch.cuda.is_initialized():
             raise Busy("必须在 CUDA 初始化前核验资源")
         original = clients(self.uuid)
+        if full_card and original:
+            raise Busy("整卡模式发现其他计算进程")
         for _ in range(3):
-            check_idle(*sample(self.uuid))
+            check_idle(*sample(self.uuid), self.cap)
             time.sleep(1)
         if clients(self.uuid) != original or torch.cuda.device_count() != 1:
             raise Busy("GPU 进程或可见设备变化")
         self.device = "cuda:0"
         props = torch.cuda.get_device_properties(0)
-        torch.cuda.set_per_process_memory_fraction(CAP * MIB / props.total_memory, 0)
+        torch.cuda.set_per_process_memory_fraction(self.cap * MIB / props.total_memory, 0)
         torch.empty(1, device=self.device)
         torch.cuda.synchronize()
         self.known = clients(self.uuid)
-        if len(self.known - original) > 1:
+        if len(self.known - original) != 1 or not original <= self.known:
             raise Busy("出现其他新进程")
         self.initial = torch.cuda.mem_get_info()[0] // MIB
         self.minimum = self.initial
@@ -139,7 +143,7 @@ class Budget:
                     peak_allocated_mib=round(torch.cuda.max_memory_allocated() / MIB, 2),
                     peak_reserved_mib=round(torch.cuda.max_memory_reserved() / MIB, 2),
                     minimum_free_mib=self.minimum,
-                    cap_mib=CAP,
+                    cap_mib=self.cap,
                 )
             ),
             file=sys.stderr,
