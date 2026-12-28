@@ -180,6 +180,7 @@ def create_app(root: Path | None = None):
                 "memory",
                 "bench",
                 "rag",
+                "training",
                 "media",
             }:
                 raise HTTPException(404, "页面不存在")
