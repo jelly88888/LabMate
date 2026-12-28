@@ -10,7 +10,8 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from uuid import uuid4
 
-from .curriculum import check_bank, corpus, item
+from .curriculum import check_bank, corpus
+from .data import case as item
 from .data import dump, sha
 from .distill import reason, segments
 from .runner import replay
