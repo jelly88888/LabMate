@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from .analysis import DYNAMIC, REFERENCES, fft_facts, local, observation
+from .analysis import DYNAMIC, REFERENCES, fft_facts, local, observation, observation_texts
 from .models import Schema, Text
 from .registry import ToolError
 from .storage import plain
@@ -61,7 +61,7 @@ def validate(s, lines):
         if (
             kind == "分析"
             and claims_observation(text, r"正常闪烁|持续闪烁|已经闪烁|实测显示|实际运行正常")
-            and not any(observation(s, e) and text in e.content for e in evs)
+            and not any(text in part for e in evs for part in observation_texts(s, e))
         ):
             raise ToolError("unsupported_observation")
         if kind == "计算" and not any(e.source_type == "calculated_result" for e in evs):
@@ -86,7 +86,9 @@ def validate(s, lines):
             )
         ):
             raise ToolError("still_image_cannot_prove_dynamics")
-        if kind == "本次记录" and not any(text.strip() in e.content for e in evs):
+        if kind == "本次记录" and not any(
+            text.strip() in part for e in evs for part in observation_texts(s, e)
+        ):
             raise ToolError("observation_must_quote_record")
         if kind == "计算" and any(c.kind == "fft" for c in s.conflicts):
             raise ToolError("resolve_parameter_conflict_first")
@@ -221,8 +223,8 @@ def draft(s, course, extras):
             [ev.evidence_id],
         )
     for key, e in s.evidence.items():
-        if observation(s, e):
-            add("现象|运行结果|实验结果", "本次记录", e.content[:600], [key])
+        for part in observation_texts(s, e):
+            add("现象|运行结果|实验结果", "本次记录", part[:600], [key])
         if e.source_type == "calculated_result" and not any(c.kind == "fft" for c in s.conflicts):
             add("结果|分析", "计算", e.content, [key])
         if e.extraction_method == "metadata" and local(s, e) and e.source_type not in REFERENCES:

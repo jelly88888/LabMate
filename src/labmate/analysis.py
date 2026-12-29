@@ -4,6 +4,7 @@ import re
 
 from .course import Course, number
 from .domain import Conflict, Evidence, Requirement, SessionState, digest
+from .measurement_checks import cross_check
 from .registry import ToolError
 from .revisions import classify
 
@@ -21,16 +22,35 @@ def local(s, ev):
     return ev.course_id == s.course_id and ev.experiment_id == s.experiment_id
 
 
+def observation_texts(s, ev):
+    """混合记录只返回可独立成立的原文片段，防止待测项借用相邻实测。"""
+    if (
+        not local(s, ev)
+        or ev.source_type not in RECORD
+        or ev.extraction_method in {"metadata", "ocr", "vision"}
+        or ev.metadata.get("needs_review")
+        or ev.evidence_id in s.stale_ids
+    ):
+        return []
+
+    def intent(text):
+        return classify(text, ev.source_type == "experiment_result", ev.metadata.get("model_label"))
+
+    label = intent(ev.content)
+    if label == "observation":
+        return [ev.content]
+    if label != "negation":
+        return []
+    # 仅允许明确的另一项实测，不把否定句的后半段当作独立观察。
+    return [
+        part.strip()
+        for part in re.split(r"[。；;\n]|[，,](?=(?:步骤|任务|串口|LED|实测))", ev.content)
+        if re.search(r"实测|观察到|测得", part) and intent(part) == "observation"
+    ]
+
+
 def observation(s, ev):
-    return (
-        local(s, ev)
-        and ev.source_type in RECORD
-        and ev.extraction_method not in {"metadata", "ocr", "vision"}
-        and classify(
-            ev.content, ev.source_type == "experiment_result", ev.metadata.get("model_label")
-        )
-        == "observation"
-    )
+    return bool(observation_texts(s, ev))
 
 
 def new_fact(s: SessionState, source: str, text: str, method: str, parents=(), metadata=None):
@@ -104,10 +124,14 @@ def guide_lines(s):
 
 
 def needs(text, course):
-    if re.search(r"习题|思考题|解释|原理|说明为什么", text):
+    explanation = re.search(r"习题|思考题|解释|原理|说明为什么", text)
+    if explanation and not re.search(
+        r"(?:编写|提交|提供|实现|给出|设计|编程|记录|测量|运行并)[^。；]{0,30}(?:程序|代码|算法|实现|实测|输出|结果|现象)",
+        text,
+    ):
         return ["answer"]
     # 限定范围优先于题名内的术语，例如“窗函数”“成绩记录”“查表输出”。
-    if re.fullmatch(r"(?:任务\d+\s*)?只核验[^，。；]+程序片段。?", text):
+    if re.fullmatch(r"(?:任务\d+\s*)?(?:只|仅)(?:核验|检查|核查)[^，。；]+程序片段。?", text):
         return ["source_code"]
     kinds = []
     if re.search(r"代码|编程|程序|编写|算法|(?<!窗)函数|实现|设计|C\s*语言|MATLAB", text, re.I):
@@ -120,6 +144,8 @@ def needs(text, course):
         kinds.append("calculated_result")
     if "截图" in text or "照片" in text:
         kinds.append("screenshot")
+    if explanation:
+        kinds.append("answer")
     return kinds or course.required.copy()
 
 
@@ -251,7 +277,9 @@ def fft_facts(evidence):
 def detect(s: SessionState, course: Course, additional=()):
     evidence = list(s.evidence.values())
     code = [e for e in evidence if e.source_type == "source_code"]
-    actual = [e for e in evidence if observation(s, e)]
+    actual = [
+        e.model_copy(update={"content": text}) for e in evidence for text in observation_texts(s, e)
+    ]
     instructions = [e for e in evidence if e.source_type in INSTRUCTION]
     text = "\n".join(e.content for e in code)
     conflicts = []
@@ -266,6 +294,7 @@ def detect(s: SessionState, course: Course, additional=()):
             )
         )
 
+    cross_check(code, actual, instructions, flag)
     ids = [e.evidence_id for e in code]
     toggle_ids = [
         e.evidence_id
@@ -373,9 +402,76 @@ def relevant(r, ev):
     return True
 
 
+# 明确的设备与测量对象可消歧；未标步骤的泛化描述不能填满所有条目。
+_SUBJECTS = (
+    r"LED|发光二极管|灯光|闪烁|亮灭|常亮|常灭",
+    r"串口|USART|UART|波特率|串行口",
+    r"室温|温度|摄氏度",
+    r"按键|按钮|消抖|去抖",
+    r"电压|伏特",
+    r"电流|安培",
+    r"队列|(?:入|出)队",
+    r"入栈|出栈|栈顶|压栈",
+)
+
+
+def subjects(text):
+    return {i for i, pat in enumerate(_SUBJECTS) if re.search(pat, text, re.I)}
+
+
+def measurement_items(reqs):
+    peers = [r for r in reqs if "experiment_result" in r.required_evidence]
+    # 用户复述指导书中的同一项或追加分析时，不把它当作另一组测量。
+    return [
+        q
+        for q in peers
+        if not (
+            q.source_reference == "user"
+            and (
+                any(
+                    q.description in t.description
+                    for t in peers
+                    if t is not q and t.source_reference != "user"
+                )
+                or (
+                    re.match(r"^(?:分析|验证)", q.description)
+                    and not re.search(r"记录|测量|实测|输出|另|另一", q.description)
+                )
+            )
+        )
+    ]
+
+
+def supports_result(r, text, peers, context):
+    step = STEP.search(r.description)
+    numbers = {number(x) for x in STEP.findall(text)}
+    if step and numbers and number(step[1]) not in numbers:
+        return False
+    target = subjects(r.description)
+    if (
+        not target
+        and len(context) == 1
+        and re.search(r"记录(?:实际|本次)?(?:观察)?(?:现象|结果|运行记录)", r.description)
+    ):
+        target = context
+    seen = subjects(text)
+    if target and seen and target.isdisjoint(seen):
+        return False
+    if len(peers) <= 1 or (step and len(numbers) == 1):
+        return True
+    # 多项无编号时，需命中该项独有的对象。共享同一对象的多个指标需另行确认。
+    others = set().union(*(subjects(q.description) for q in peers if q is not r))
+    return bool((target - others) & seen)
+
+
 def coverage(s):
     """按证据类型和条目核对，避免仅以章节是否存在判为完成。"""
     questions = []
+    peers = measurement_items(s.task_requirements)
+    context = set().union(
+        *(subjects(r.description) for r in s.task_requirements if r.source_reference != "user")
+    )
+    observations = {k: observation_texts(s, e) for k, e in s.evidence.items()}
     for r in s.task_requirements:
         missing = []
         links = []
@@ -385,13 +481,15 @@ def coverage(s):
                 if not relevant(r, e):
                     continue
                 if kind == "experiment_result":
-                    match = observation(s, e)
+                    match = any(
+                        supports_result(r, text, peers, context) for text in observations[key]
+                    )
                 elif kind == "answer":
                     match = (
                         local(s, e)
                         and e.source_type in RECORD
                         and classify(e.content) == "exercise"
-                        and bool(re.search(r"(?:答[案复]?|解答)\s*[：:]", e.content))
+                        and bool(re.search(r"(?:答[案复]?|解答)\s*[：:]\s*[^。；：:\s]", e.content))
                     )
                 elif kind == "screenshot":
                     match = local(s, e) and (
@@ -413,7 +511,7 @@ def coverage(s):
             or (c.kind == "led" and "experiment_result" in r.required_evidence)
             or (c.kind == "language" and "source_code" in r.required_evidence)
             or (
-                c.kind in {"period", "dfs_order", "model"}
+                c.kind in {"period", "dfs_order", "model", "baud", "alias", "fifo"}
                 and set(c.evidence_ids) & set(links + [r.source_reference])
             )
         ]

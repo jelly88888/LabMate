@@ -1,6 +1,6 @@
 # 失败样本与回归
 
-本轮离线 105 个任务中 3 个失败。每题完整输入、预期、实际草稿、证据定位、逐步调用、失败节点、分类和回归字段存于 [results.json 的 bad_cases](../evals/bench/results.json)。这三例均在 ExecuteTools 阶段调用 check_conflicts 后未报告矛盾，随后引用检查正常通过，任务提前完成。工具返回成功不能说明推断正确。
+V0.3.5 历史基线的 105 个离线任务中有 3 个失败。每题完整输入、预期、实际草稿、证据定位、逐步调用、失败节点、分类和回归字段存于 [results.json 的 bad_cases](../evals/bench/results.json)。这三例均在 ExecuteTools 阶段调用 check_conflicts 后未报告矛盾，随后引用检查正常通过，任务提前完成。工具返回成功不能说明推断正确。
 
 |任务|预期与实际差异|修复方向|
 |---|---|---|
@@ -8,7 +8,7 @@
 |dsp-decimate-semantics|采样率 1000 Hz，直接四倍抽取后单边频谱上限 125 Hz，记录却写主峰 175 Hz。未检查新采样率。|追踪信号处理顺序，区分原信号频率、折叠峰与横轴标注。需确认绘图脚本和频轴。|
 |ds-queue-semantics|常规空队列依次入队 5、8，第一次出队记录 8。应确认队列初态、操作与日志，实际按有结果处理。|对受限的队列操作建模，缺失初始化或有外部写入时只报告待确认。|
 
-这三类领域规则尚未修复，regression 为空。避免按题号硬编码结论。复测示例为 `uv run --frozen python evals/bench/run.py --split all --case-id ds-queue-semantics`。工作台选择全部题集并将样本上限调到 105，运行后筛选失败。打开原题，记录原因和修复点，再点击重新运行。新任务沿用原组配置，原始结论保留。线上回归需重新确认一次性许可。
+当前开发分支已修复三处漏检，均通过规则与 Mock 回归，历史文件仍保留原始失败和空的 regression 字段。见[新版验证记录](REVIEW_REGRESSION.md)。复测示例为 `uv run --frozen python evals/bench/run.py --split all --case-id ds-queue-semantics`。工作台选择全部题集并将样本上限调到 105，运行后按题号定位。打开原题，记录原因和修复点，再点击重新运行。新任务沿用原组配置，原始结论保留。线上回归需重新确认一次性许可。
 
 较早的试跑发现否定句误作实测、链图顺序和中断周期漏检。修正分类与冲突检查后 ds-stack-negative、ds-dfs-conflict、mcu-timer-conflict 已通过。本轮还修复了夹具自身的问题，键盘多步题重复标为任务 1，现已区分步骤。OCR 注错夹具原先未匹配缓存引擎版本，现使用兼容缓存格式并附 simulation 标识。它们不计作模型能力改善。
 

@@ -1,0 +1,186 @@
+{
+  "base": "0855caf",
+  "scope": "Windows 11，Python 3.12.14，合成材料，修复后离线复测",
+  "pytest": {
+    "passed": 388,
+    "live_excluded": 1
+  },
+  "v1": 20,
+  "v2": 15,
+  "bench": {
+    "cases": 105,
+    "passed": 105,
+    "success": 1.0,
+    "requirements": 0.522124,
+    "tool_selection": 0.996516,
+    "tool_arguments": 0.997248,
+    "recall": 1.0,
+    "precision": 0.936396,
+    "citation_validity": 1.0,
+    "semantic": null,
+    "numerical": 1.0,
+    "hallucination": null,
+    "clarification_precision": 1.0,
+    "clarification_recall": 1.0,
+    "recovery": 1.0,
+    "leakage": 0.0,
+    "preservation": 1.0,
+    "steps": 8.542857,
+    "calls": 10.380952,
+    "tokens": null,
+    "cost_per_success": null,
+    "judge_semantic": null,
+    "judge_hallucination": null,
+    "counts": {
+      "completed": 59,
+      "requirements": 113,
+      "valid": 314,
+      "citations": 314,
+      "should_ask": 53,
+      "asked": 53,
+      "clarification_hit": 53,
+      "recovery": 24
+    }
+  },
+  "resolved": [
+    {
+      "id": "mcu-usart-semantics",
+      "conflicts": [
+        "baud"
+      ],
+      "question": "请核对串口波特率、时钟配置及测量的是单个位还是整帧。",
+      "status": "waiting_for_user",
+      "passed": true
+    },
+    {
+      "id": "dsp-decimate-semantics",
+      "conflicts": [
+        "alias"
+      ],
+      "question": "请核对抽取后的采样率、频轴标注和主峰位置。",
+      "status": "waiting_for_user",
+      "passed": true
+    },
+    {
+      "id": "ds-queue-semantics",
+      "conflicts": [
+        "fifo"
+      ],
+      "question": "请确认队列初态、入队与出队顺序及对应运行日志。",
+      "status": "waiting_for_user",
+      "passed": true
+    }
+  ],
+  "mock": {
+    "cases": 105,
+    "passed": 105,
+    "success": 1.0,
+    "requirements": 0.522124,
+    "tool_selection": 0.996516,
+    "tool_arguments": 0.997248,
+    "recall": 1.0,
+    "precision": 0.936396,
+    "citation_validity": 1.0,
+    "semantic": null,
+    "numerical": 1.0,
+    "hallucination": null,
+    "clarification_precision": 1.0,
+    "clarification_recall": 1.0,
+    "recovery": 1.0,
+    "leakage": 0.0,
+    "preservation": 1.0,
+    "steps": 8.542857,
+    "calls": 10.380952,
+    "tokens": null,
+    "cost_per_success": null,
+    "judge_semantic": null,
+    "judge_hallucination": null,
+    "counts": {
+      "completed": 59,
+      "requirements": 113,
+      "valid": 314,
+      "citations": 314,
+      "should_ask": 53,
+      "asked": 53,
+      "clarification_hit": 53,
+      "recovery": 24
+    }
+  },
+  "ablations": {
+    "configs": 19,
+    "cases": 57,
+    "passed": 57
+  },
+  "retrieval": {
+    "bm25": {
+      "count": 24,
+      "same_rankings": true,
+      "recall5": 0.770833
+    },
+    "dense": {
+      "count": 24,
+      "same_rankings": true,
+      "recall5": 0.916667
+    },
+    "hybrid": {
+      "count": 24,
+      "same_rankings": true,
+      "recall5": 0.854167
+    },
+    "rerank": {
+      "count": 24,
+      "same_rankings": true,
+      "recall5": 0.854167
+    }
+  },
+  "training_rules": {
+    "count": 93,
+    "passed": 90,
+    "failed": {
+      "mcu-capture-citation": [
+        "rejected_claim"
+      ],
+      "dsp-ma-citation": [
+        "rejected_claim"
+      ],
+      "ds-recursion-citation": [
+        "rejected_claim"
+      ]
+    }
+  },
+  "training_mock": {
+    "count": 93,
+    "passed": 90,
+    "failed": {
+      "mcu-capture-citation": [
+        "rejected_claim"
+      ],
+      "dsp-ma-citation": [
+        "rejected_claim"
+      ],
+      "ds-recursion-citation": [
+        "rejected_claim"
+      ]
+    }
+  },
+  "replay": {
+    "train": {
+      "passed": 900,
+      "segments": 975
+    },
+    "dev": {
+      "passed": 144,
+      "segments": 156
+    },
+    "test": {
+      "passed": 144,
+      "segments": 0
+    }
+  },
+  "frontend": {
+    "unit": 4,
+    "e2e": 10,
+    "build": "passed",
+    "lint": "passed"
+  }
+}

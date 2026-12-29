@@ -104,7 +104,7 @@ def test_scanned_pdf(tmp_path):
     assert all(e.page_number == 1 for e in lib(tmp_path).parts.values())
 
 
-def test_ocr_real_api(tmp_path):
+def test_ocr_real_api(tmp_path, monkeypatch):
     img().save(folder(tmp_path) / "uart.png")
     tasks = Tasks(tmp_path)
     app = FastAPI()
@@ -119,6 +119,15 @@ def test_ocr_real_api(tmp_path):
     with TestClient(app) as client:
         assert client.post("/api/media/ocr", json={**body, "version": "old"}).status_code == 409
         assert client.post("/api/media/ocr", json={**body, "job": "02"}).status_code == 404
+        # 模拟识别进程异常退出，宿主仍应能响应下一次真实识别请求。
+        import subprocess
+
+        def crashed(*args, **kwargs):
+            raise subprocess.CalledProcessError(-1073741819, "ocr")
+
+        with monkeypatch.context() as patch:
+            patch.setattr("labmate.native_worker.subprocess.run", crashed)
+            assert client.post("/api/media/ocr", json=body).status_code == 422
         response = client.post("/api/media/ocr", json=body)
         assert response.status_code == 200
         regions = response.json()["regions"]
