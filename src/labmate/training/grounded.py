@@ -30,6 +30,7 @@ def view(record):
     history = []
     errors = []
     docs = {}
+    offsets = {}
     questions = []
     supplement = ""
     fft = None
@@ -40,6 +41,7 @@ def view(record):
             supplement = s["response"]
             docs, history, errors, questions, fft, feedback = {}, [], [], [], None, ""
             fields = []
+            offsets.clear()
             continue
         for a, m in zip(s["action"], s["messages"][1:], strict=True):
             result = json.loads(m["content"])
@@ -51,6 +53,18 @@ def view(record):
             fields = sorted(data)
             if "documents" in data:
                 docs = {d["document_id"]: d["file_path"] for d in data["documents"]}
+            if a["name"] in {"read_evidence", "inspect_code"} and "next_offset" in data:
+                args = a.get("arguments", {})
+                if isinstance(args, str):
+                    args = json.loads(args)
+                did = args.get("document_id")
+                # 早期日志可能只保留回执；从证据本身确认唯一文档。
+                if not did and "evidence_id" not in args:
+                    sources = {e.get("document_id") for e in data.get("evidence", [])}
+                    if len(sources) == 1:
+                        did = sources.pop()
+                if did in docs and offsets.get(did, 0) == args.get("offset", 0):
+                    offsets[did] = data["next_offset"]
             if "questions" in data:
                 questions = data["questions"]
             if data.get("fft_parameters"):
@@ -65,6 +79,7 @@ def view(record):
         history=history,
         errors=errors,
         docs=docs,
+        offsets=offsets,
         questions=questions,
         feedback=feedback,
         fft=fft,
@@ -87,7 +102,10 @@ def options(state):
             action = call("inspect_image", document_id=did)
         else:
             tool = "inspect_code" if ext in {".m", ".py", ".c", ".cpp", ".h"} else "read_evidence"
-            action = call(tool, document_id=did, offset=0, limit=10)
+            offset = state.get("offsets", {}).get(did, 0)
+            if offset is None or offset > 400:
+                continue
+            action = call(tool, document_id=did, offset=offset, limit=10)
         files.append(action)
         result.append([action])
     if 1 < len(files) <= 32:

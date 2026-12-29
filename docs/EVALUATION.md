@@ -51,6 +51,10 @@ uv run --frozen python evals/bench/summarize.py
 |Token Consumption|全部请求实际返回的 total_tokens 求和，包含本批真实评审。|
 |Cost per Successful Task|整批有完整计价依据时，按输入与输出单价计算的费用总和 / 成功任务数。|
 
-## 本轮基线
+## 当前分支的追问计分
+
+核查冲突类型和对应来源组合。通用 model 标签不能替代题目标注的具体冲突，需另行人工判断。追问须指向对应冲突或缺失的材料类型。新记录的 clarification_hit 同时用于精确率和召回率，asked 仍记录是否实际提问。旧记录缺少新字段时仅复现旧统计，不能当成新规则重评。追问关键词检查无法替代人工逐句复核。最新成绩见[修复与回归记录](REVIEW_REGRESSION.md)。
+
+## V0.3.5 历史基线
 
 [可核查的 JSON](../evals/bench/results.json) 中离线通过 102/105，要求完成 62/113，引用结构有效 308/308，追问召回 50/53，恢复 24/24，频率间隔 4/4，模板 3/3，跨课标记命中 0/105。平均 8.51 轮、10.35 次调用、0.671 秒，P95 为 1.140 秒。Mock 为 12/12，仅覆盖各课程的常规和缺项类别。已知限制与具体失败见 [Bad Case](BAD_CASES.md)，控制变量见 [消融实验](ABLATION_STUDY.md)。

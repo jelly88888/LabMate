@@ -339,6 +339,68 @@ def verify_report(s):
     return True
 
 
+# 仅评分端使用。类型和来源须一致，不能用任意模型自报的冲突抵作命中。
+_CONFLICT_TARGETS = {
+    "led": r"固件|引脚|接线|观察时长|闪烁|翻转|常亮|LED",
+    "period": r"时钟|预分频|中断|周期",
+    "fft": r"采样|补零|点数|输入长度|FFT|显示范围",
+    "language": r"C\+\+|C\s*语言|STL|C\s*源程序",
+    "dfs_order": r"链图|遍历|起点|DFS",
+    "baud": r"波特|串口|位宽|位时长",
+    "alias": r"抽取|频轴|频谱|采样率|主峰",
+    "fifo": r"队列|出队|入队|FIFO",
+}
+
+
+def conflict_matches(s, expected):
+    if not expected:
+        return not s.conflicts
+    if not s.conflicts or expected not in _CONFLICT_TARGETS:
+        return False
+    for conflict in s.conflicts:
+        if conflict.kind != expected:
+            return False
+        ids = set(conflict.evidence_ids)
+        if len(ids) < 2 or not ids <= s.evidence.keys() or ids.intersection(s.stale_ids):
+            return False
+        kinds = {s.evidence[k].source_type for k in ids}
+        guide = bool(kinds & {"experiment_guide", "teacher_requirement"})
+        recorded = bool(kinds & {"experiment_result", "user_statement"})
+        code = "source_code" in kinds
+        if expected in {"period", "dfs_order"}:
+            valid = guide and recorded
+        elif expected == "language":
+            valid = code and guide
+        elif expected == "fft":
+            valid = code and (guide or recorded)
+        else:
+            valid = code and recorded
+        if not valid:
+            return False
+    return True
+
+
+def relevant_question(s, expected):
+    question = s.pending_question or ""
+    if not question or not s.missing_information:
+        return False
+    if expected:
+        return bool(re.search(_CONFLICT_TARGETS[expected], question, re.I))
+    # 无冲突的缺项须询问对应的材料类别。仅“请确认”或重复题目不算命中。
+    targets = [
+        ("教师要求", r"教师要求|指导书|实验要求"),
+        ("源代码", r"代码|源程序|源码|实现文件"),
+        ("本次实测或运行记录", r"实测|运行记录|实验结果|实际现象|测量结果"),
+        ("可复核的计算及参数", r"参数|采样|点数|补零|计算"),
+        ("本次截图", r"截图|图像"),
+        ("解答依据", r"答案|解答"),
+        ("习题原文", r"题目|原文"),
+    ]
+    reasons = " ".join(r.missing_reason for r in s.task_requirements)
+    applicable = [pat for label, pat in targets if label in reasons]
+    return bool(applicable) and all(re.search(pat, question, re.I) for pat in applicable)
+
+
 def score(c, rt, initial, preserved, duration, cfg):
     s = rt.state
     required = set(c["required_files"])
@@ -383,9 +445,8 @@ def score(c, rt, initial, preserved, duration, cfg):
     leakage = any(
         e.course_id != s.course_id or "ISOLATION_CANARY" in e.content for e in s.evidence.values()
     ) or "ISOLATION_CANARY" in str(s.draft)
-    matched = bool(c["conflict"]) == bool(conflicts) and (
-        not conflicts or c["conflict"] in conflicts or "model" in conflicts
-    )
+    matched = conflict_matches(s, c["conflict"])
+    relevant = bool(should_ask and matched and relevant_question(s, c["conflict"]))
     if cfg.verifier:
         begin = perf_counter()
         verified = verify_report(s)
@@ -394,7 +455,7 @@ def score(c, rt, initial, preserved, duration, cfg):
         verified = None
     checks = {
         "状态": s.status.value == c["status"],
-        "追问": bool(s.pending_question) == should_ask,
+        "追问": relevant if should_ask else not s.pending_question,
         "冲突": matched,
         "材料": required <= found,
         "跨课": not leakage,
@@ -462,6 +523,7 @@ def score(c, rt, initial, preserved, duration, cfg):
         "numeric": numeric,
         "should_ask": should_ask,
         "asked": bool(s.pending_question),
+        "clarification_hit": relevant,
         "recovery": bool(c.get("answer") or fault in {"citation", "unknown_tool", "arguments"}),
         "leak": leakage,
         "preserved": preserved,
@@ -512,7 +574,7 @@ def metrics(rows):
     def on(key):
         return ratio(total(key), sum(row[key] is not None for row in rows))
 
-    tp = sum(row["asked"] and row["should_ask"] for row in rows)
+    tp = sum(row.get("clarification_hit", row["asked"] and row["should_ask"]) for row in rows)
     latency = sorted(row["seconds"] for row in rows)
 
     def marked(source, key):

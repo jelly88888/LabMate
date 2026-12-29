@@ -27,3 +27,7 @@ uv run --frozen pytest -q tests/media tests/v2/test_parsers.py
 ```
 
 测试临时生成串口截图、扫描 PDF、含表格与图片的 Office 文件、亮暗交替录屏和多文件工程。串口截图实际运行本地 OCR，置信度边界与脱敏使用固定输入，视频实际编解码。所有材料均为合成样本。
+
+## 本地 OCR 运行与故障处理
+
+Windows x64 在项目目录运行 `uv sync --locked` 安装锁定的 msvc-runtime。OCR 使用当前解释器启动隔离子进程，在导入 RapidOCR 前将解释器的 Scripts 目录加入 DLL 搜索范围。标准输入只传已经授权读取的图片字节，不传材料路径。子进程异常、响应无效或超过 60 秒时，接口返回 422，失败内容不进缓存，其他工作台功能可继续使用。原生库加载检查可运行 `uv run --frozen python -I src/labmate/native_worker.py probe`，空列表表示找到 CPU 推理提供方。实际识别用 `uv run --frozen pytest -q tests/media/test_multimodal.py::test_ocr_real_api` 验证。

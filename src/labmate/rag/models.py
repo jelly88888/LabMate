@@ -1,11 +1,13 @@
 """锁定模型来源，仅加载本地已校验的 ONNX 图，不导入远端 Python 代码。"""
 
 import hashlib
+import sys
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 
 from ..materials import is_link
+from ..native_worker import run_native, runtime_directory
 
 DENSE = "bge-small-zh-v1.5"
 CROSS = "bge-reranker-base"
@@ -81,7 +83,10 @@ def _session(path, stamps):
 
 class Encoder:
     def __init__(self, directory):
-        import onnxruntime as ort
+        if sys.platform == "win32" and "onnxruntime" not in sys.modules:
+            run_native("probe")
+        with runtime_directory():
+            import onnxruntime as ort
         from tokenizers import Tokenizer
 
         self.name = directory.name

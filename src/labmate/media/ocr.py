@@ -7,13 +7,13 @@ import re
 import sqlite3
 import threading
 from contextlib import closing
-from functools import lru_cache
 from typing import Protocol
 
 from PIL import Image
 
 from ..domain import Part
 from ..materials import is_link
+from ..native_worker import run_native
 from ..registry import ToolError
 
 _pdf_lock = threading.Lock()
@@ -27,23 +27,15 @@ class OCRProvider(Protocol):
     def read(self, raw: bytes) -> list: ...
 
 
-@lru_cache(maxsize=1)
-def _load():
-    from rapidocr_onnxruntime import RapidOCR
-
-    return RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1, text_score=0.15)
-
-
 class LocalOCR:
     name = VERSION
 
     def read(self, raw: bytes) -> list:
         with _ocr_lock:
             try:
-                found, _ = _load()(raw)
-            except ImportError as exc:
-                raise ToolError("ocr_not_installed") from exc
-        return found or []
+                return run_native("ocr", raw)
+            except RuntimeError as exc:
+                raise ToolError("ocr_unavailable") from exc
 
 
 def authorized_bytes(lib, docid: str) -> bytes:
